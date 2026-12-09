@@ -42,6 +42,9 @@ label{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .sleep .moon{width:90px;height:90px;color:#4b3b6e;margin-bottom:18px}
 .hold{user-select:none;-webkit-user-select:none;touch-action:none;border:1px dashed var(--violet);border-radius:16px;padding:18px 14px;text-align:center;color:var(--muted);margin:12px 0;min-height:120px;display:flex;flex-direction:column;justify-content:center}
 .hold .secret{display:none}
+.hold.compact{min-height:0;padding:14px}
+.role-inline{font-family:Cinzel,Georgia,serif;color:var(--gold2);letter-spacing:.06em}
+.hold.compact p{margin:6px 0 0}
 .hold.on .cover{display:none}
 .hold.on .secret{display:block;color:var(--text)}
 .art{display:block;width:100%;height:auto}
@@ -90,6 +93,9 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 <div id="modal-root"></div>
 <div id="art-defs"></div>
 <script type="text/plain" id="release-notes">
+## Versione 7 (09/12/2026)
+- Durante la partita il riquadro "Il tuo ruolo" è compatto: tenendo premuto compare solo la scritta «Il tuo ruolo è ...» (con branco, innamorato o trasformazione se servono), senza carta illustrata. La carta intera resta solo alla prima scoperta del ruolo.
+
 ## Versione 6 (09/12/2026)
 - La pagina dei personaggi diventa "Regole e guida", con tre schede: Personaggi, Come si gioca, Guida all'app.
 - Come si gioca: obiettivo, squadre, svolgimento di notte e di giorno, condizioni di vittoria e regole del tavolo, più dettagliati.
@@ -136,7 +142,7 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 </script>
 <script type="text/plain" id="ai-doc">
 DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
-Versione app: 6
+Versione app: 7
 
 1. COS'È
 Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore (che non gioca) crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
@@ -204,7 +210,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "6";
+const APP_VERSION = "7";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -891,7 +897,7 @@ function phaseLabel(m){
 const deathText = list => list && list.length ? list.map(nameOf).join(' e ') : null;
 const artOf = (r, cls='') => `<div class="artbox ${cls}">${(ART[r]||ART.contadino)()}</div>`;
 const roleCard = (r, extra='') => `<span class="secret">${artOf(r)}<div class="role-name">${ROLES[r]?.name||''}</div><div class="small muted">${ROLES[r]?.team||''}</div><p class="small">${ROLES[r]?.desc||''}</p>${extra}</span>`;
-const holdBox = (cover, secret) => `<div class="hold" role="button" tabindex="0" aria-label="Tieni premuto per vedere"><span class="cover">${artOf('retro','sm')}${cover}</span>${secret}</div>`;
+const holdBox = (cover, secret, compact=false) => `<div class="hold${compact?' compact':''}" role="button" tabindex="0" aria-label="Tieni premuto per vedere"><span class="cover">${compact?'':artOf('retro','sm')}${cover}</span>${secret}</div>`;
 
 /* ---- Narratore ---- */
 function renderMaster(m){
@@ -1037,7 +1043,7 @@ function myRoleBox(){
   if (S.priv?.msg) extra += `<p class="small" style="color:var(--gold2)">${esc(S.priv.msg.text)}</p>`;
   if (r === 'lupo' && team.length) extra += `<p class="small">Il tuo branco: <b>${esc(team.join(', '))}</b></p>`;
   if (r === 'innamorato' && team.length) extra += `<p class="small">Sei innamorato di <b>${esc(team.join(', '))}</b></p>`;
-  return `<div class="card"><h2 class="center">Il tuo ruolo</h2>${holdBox('Tieni premuto per rivederlo', roleCard(r, extra))}</div>`;
+  return `<div class="card">${holdBox('Tieni premuto per rivedere il tuo ruolo', `<span class="secret">Il tuo ruolo è <b class="role-inline">${ROLES[r]?.name||''}</b>${extra}</span>`, true)}</div>`;
 }
 function playerAction(m, step, k){
   const n = m.n, others = aliveIds().filter(u => u !== S.uid);
@@ -1286,7 +1292,7 @@ function guideApp(){
     <li><b>Contadini:</b> non devono fare nulla, il telefono resta su "Occhi chiusi".</li></ul>
     <p>Dopo l'azione il telefono torna su "Occhi chiusi": chiudi gli occhi.</p>`)}
   ${sec('6. L\'alba', `<p>${T('N',true)} Leggi il testo con i morti della notte. Il riquadro <b>Cosa è successo</b> riassume solo per te l'esito, anche quando la Guardia ha salvato qualcuno o il Figlio dei lupi è stato trasformato.</p>
-    <p>${T('G')} Il riquadro <b>Il tuo ruolo</b> permette di rivedere la tua carta tenendo premuto. Lì trovi anche il tuo branco, se sei un lupo, o il nome del tuo innamorato. Se eri il Figlio dei lupi e sei stato morso, la carta mostra già il Lupo.</p>`)}
+    <p>${T('G')} In fondo allo schermo il riquadro <b>Il tuo ruolo</b> permette di rivederlo tenendo premuto: compare solo la scritta «Il tuo ruolo è ...», con il tuo branco se sei un lupo o il nome del tuo innamorato. Se eri il Figlio dei lupi e sei stato morso, la scritta indica già Lupo.</p>`)}
   ${sec('7. Votazione e rogo', `<p>${T('N',true)}</p><ol><li>Dopo la discussione tocca <b>Apri la votazione</b>.</li>
     <li>Vedi i voti arrivare e quanti hanno votato.</li>
     <li>In caso di pareggio tocca <b>Ballottaggio tra i più votati</b>; si può ripetere finché c'è un solo nome in testa.</li>
