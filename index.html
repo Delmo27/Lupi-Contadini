@@ -58,19 +58,107 @@ label{display:block;color:var(--muted);font-size:14px;margin-top:8px}
 .steps span{font-size:12px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
 .steps span.cur{border-color:var(--gold);color:var(--gold2)}
 .steps span.done{opacity:.4}
+
+.chk{display:flex;align-items:center;gap:8px;color:var(--text);font-size:15px;margin:10px 0}
+.chk input{width:auto;margin:0}
+.link{color:var(--gold)}
+.testbar{position:sticky;top:0;z-index:6;background:#211a10;border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
+.testbar select{margin:0 0 6px;padding:8px;font-size:15px}
+.testbar .row{flex-wrap:wrap}
+.doc{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--card2);border-radius:10px;padding:10px;color:var(--text)}
+ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 </style>
 </head>
 <body>
 <div id="app"><p class="sub" style="margin-top:40vh">Caricamento…</p></div>
 <div id="modal-root"></div>
+<script type="text/plain" id="release-notes">
+## Versione 2 (09/12/2026)
+- Ruoli fissi: la Guardia del corpo sostituisce la scelta Dottore/Guardia, gli Innamorati sostituiscono la scelta Massoni/Innamorati.
+- Nuova area riservata con accesso email, visibile solo all'amministratore: area di test, partite attive, note di rilascio, documento per l'assistente.
+- Narratore, giocatori, ruoli e glossario restano anonimi e utilizzabili da tutti, senza registrazione.
+- Area di test: partita simulata sul solo dispositivo, senza Firebase, con giocatori finti aggiungibili o rimovibili, cambio vista tra narratore e ogni giocatore, azioni casuali per la notte e voti casuali per il giorno.
+- Partite attive: elenco delle partite su Firebase con cancellazione singola o delle partite più vecchie di 12 ore.
+- Correzione: in una nuova partita con lo stesso codice, le azioni notturne non risultano più già svolte dalla partita precedente.
+
+## Versione 1 (09/12/2026)
+- Partita creata dal narratore con codice di 4 lettere, QR code e link; i giocatori entrano solo con il nome.
+- Rientro automatico nella partita se il telefono si blocca o la pagina viene ricaricata.
+- Proposta automatica dei ruoli (1 lupo ogni 3-4 giocatori) con indicatore di equilibrio.
+- Notte guidata dal narratore: un ruolo alla volta, si attiva solo il telefono del ruolo chiamato; ruoli morti chiamati comunque con attesa fittizia.
+- Lupi: scelta condivisa in tempo reale, si procede solo quando sono concordi.
+- Protettore: non può proteggere sé stesso né la stessa persona due notti di fila.
+- Becchino attivo dalla seconda notte: vede il ruolo di un morto a scelta.
+- Innamorati: due contadini semplici, se ne muore uno muore anche l'altro.
+- Figlio dei lupi: se sbranato diventa lupo e lo scopre in segreto.
+- Giorno: voto palese visibile a tutti, ballottaggio ripetibile, rogo confermato dal narratore.
+- Ruoli dei morti nascosti fino alla fine; glossario dei ruoli; tasto indietro che chiude solo la finestra aperta.
+</script>
+<script type="text/plain" id="ai-doc">
+DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
+Versione app: 2
+
+1. COS'È
+Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
+
+2. VINCOLI
+- Budget zero, solo strumenti gratuiti, account personali (non di lavoro).
+- Un unico file index.html (HTML, CSS, JavaScript vanilla), pubblicato su GitHub Pages.
+- Backend: Firebase Realtime Database (europe-west1) + Firebase Authentication.
+- Stile scuro ed elegante (nero, oro), font serif, nessun suono né vibrazione.
+- A ogni aggiornamento: incrementare APP_VERSION, aggiornare le note di rilascio (blocco release-notes) e questo documento (blocco ai-doc) se cambia qualcosa, fornire lo zip con index.html, database.rules.json, RELEASE_NOTES.md, DOCUMENTO_ASSISTENTE.md, ISTRUZIONI.md.
+- Mantenere struttura, dati e comportamenti già approvati; modificare solo quanto richiesto.
+
+3. ACCESSI
+- Tutti gli utenti entrano in automatico con accesso anonimo Firebase.
+- L'amministratore (proprietario) accede da "Area riservata" con email e password (utente creato nella console Firebase). Il primo account email che accede si registra come amministratore in /admin/uid; non è modificabile dall'app.
+- Solo l'amministratore vede: Area di test, Partite attive, Note di rilascio, Documento per l'assistente.
+
+4. STRUTTURA DATI (Realtime Database)
+/admin/uid                      UID dell'amministratore
+/games/{CODE}/master            UID del narratore
+/games/{CODE}/meta              fase (lobby, reveal, night, dawn, day, sunset, end), n notte, d giorno, round, steps, step, stepAt, alive {uid:bool}, settings, gid (id della partita), lastDeaths, dayDeaths, candidates, winner, reveal
+/games/{CODE}/players/{uid}     {name, at}
+/games/{CODE}/roles/{uid}       ruolo (leggibile solo dal giocatore e dal narratore)
+/games/{CODE}/private/{uid}     team (compagni), res (risposte Veggente/Becchino), msg (es. trasformazione Figlio dei lupi), blocked (ultimo protetto)
+/games/{CODE}/actions/{n}/{uid} azione notturna
+/games/{CODE}/wolf/{n}/{uid}    scelta di ogni lupo (leggibile da lupi e narratore)
+/games/{CODE}/votes/{d}/{round}/{uid} voto palese
+/games/{CODE}/secret            note solo per il narratore
+Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, che deve restare con l'app aperta.
+
+5. RUOLI E REGOLE
+- Lupo: ogni notte sceglie con gli altri lupi la vittima; si procede solo se concordi.
+- Veggente: ogni notte scopre se un giocatore è lupo.
+- Guardia del corpo: ogni notte protegge un giocatore; non sé stessa, non la stessa persona due notti di fila.
+- Becchino: dalla seconda notte vede il ruolo di un morto a scelta.
+- Innamorati: due contadini semplici; si riconoscono la prima notte; se uno muore muore anche l'altro.
+- Figlio dei lupi: se sbranato diventa lupo.
+- Contadino: nessun potere.
+- Lupi proposti: 1 ogni 3-4 giocatori (5 giocatori 1, 6-8 2, 9-12 3, 13-16 4, 17+ 5).
+- Ordine notte: 1a notte Innamorati, Lupi, Veggente, Guardia; dalla 2a Lupi, Veggente, Becchino, Guardia. Ruoli morti chiamati comunque con attesa fittizia.
+- Alba: protezione, attacco lupi, trasformazione Figlio dei lupi, morte dell'innamorato.
+- Giorno: voto palese visibile a tutti, ballottaggio tra i pari ripetibile finché c'è accordo, il narratore conferma il rogo.
+- Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi, i lupi se sono almeno quanti gli altri vivi.
+
+6. AREA DI TEST
+Partita simulata in memoria sul solo dispositivo (database finto con la stessa interfaccia di Firebase), giocatori finti, menu per cambiare vista tra narratore e giocatori, pulsanti per azioni notturne e voti casuali.
+
+7. COMANDI UTILI PER L'ASSISTENTE
+- "Allego index.html versione X. Modifica [cosa], lascia struttura e dati come sono, aggiorna note di rilascio e documento per l'assistente, forniscimi direttamente lo zip."
+- "Aggiungi il ruolo [nome] con queste regole: [regole]. Indica in quale momento della notte agisce e aggiorna glossario, proposta ruoli e regole Firebase se servono."
+- "Nell'area di test ho trovato questo problema: [passi per riprodurlo]. Correggi senza cambiare il resto."
+- "Elenca le differenze tra la versione X e la versione Y."
+- "Controlla che le regole Firebase non permettano a un giocatore di leggere il ruolo degli altri."
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "1";
+const APP_VERSION = "2";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -82,67 +170,105 @@ const firebaseConfig = {
 };
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
-const db = getDatabase(fb);
+const rdb = getDatabase(fb);
+
+/* ---------- STRATO DATI: Firebase oppure database finto per l'area di test ---------- */
+const TEST = { on:false, tree:{}, subs:new Set(), done:{}, pending:false };
+const clone = v => v == null ? null : JSON.parse(JSON.stringify(v));
+const parts = p => String(p).split('/').filter(Boolean);
+function mGet(p){ let o = TEST.tree; for (const k of parts(p)) { if (o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : clone(o); }
+function mSet(p, v){
+  const ks = parts(p); if (!ks.length) { TEST.tree = clone(v) || {}; return; }
+  let o = TEST.tree;
+  for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+  const last = ks[ks.length - 1];
+  if (v == null) delete o[last]; else o[last] = clone(v);
+}
+function mChanged(){
+  if (TEST.pending) return; TEST.pending = true;
+  setTimeout(() => { TEST.pending = false; if (!TEST.on) return; testAuto(); [...TEST.subs].forEach(s => s.cb(mGet(s.p))); }, 0);
+}
+const R = p => fref(rdb, p);
+async function dbGet(p){ if (TEST.on) { const v = mGet(p); return { exists:() => v !== null, val:() => v }; } return fget(R(p)); }
+async function dbSet(p, v){ if (TEST.on) { mSet(p, v); mChanged(); return; } return fset(R(p), v); }
+async function dbUpdate(o){ if (TEST.on) { Object.entries(o).forEach(([p, v]) => mSet(p, v)); mChanged(); return; } return fupdate(fref(rdb), o); }
+function dbOn(p, cb){
+  if (TEST.on) { const s = { p, cb }; TEST.subs.add(s); cb(mGet(p)); return () => TEST.subs.delete(s); }
+  return fon(R(p), s => cb(s.val()), e => console.warn(p, e.message));
+}
 
 /* ---------- RUOLI ---------- */
 const ICON = {
   lupo:'<path d="M14 10 L24 24 L40 24 L50 10 L52 34 L44 48 L32 56 L20 48 L12 34 Z"/><circle cx="25" cy="34" r="2.5" fill="currentColor"/><circle cx="39" cy="34" r="2.5" fill="currentColor"/><path d="M28 46 L32 50 L36 46"/>',
   veggente:'<path d="M6 32 Q32 8 58 32 Q32 56 6 32Z"/><circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="3" fill="currentColor"/>',
-  dottore:'<rect x="26" y="10" width="12" height="44" rx="2"/><rect x="10" y="26" width="44" height="12" rx="2"/>',
   guardia:'<path d="M32 6 L54 14 V30 Q54 48 32 58 Q10 48 10 30 V14 Z"/><path d="M32 18 V46 M20 30 H44"/>',
   becchino:'<path d="M32 6 V40"/><path d="M24 6 H40"/><path d="M22 40 H42 L40 52 Q32 60 24 52 Z"/>',
-  massone:'<path d="M32 8 L14 54 M32 8 L50 54"/><circle cx="32" cy="10" r="3"/><path d="M10 40 L32 52 L54 40"/>',
   innamorato:'<path d="M32 54 L10 32 Q2 20 14 12 Q26 6 32 18 Q38 6 50 12 Q62 20 54 32 Z"/>',
   figlio:'<path d="M40 8 A24 24 0 1 0 54 44 A18 18 0 1 1 40 8 Z"/><circle cx="27" cy="34" r="2" fill="currentColor"/><circle cx="35" cy="34" r="2" fill="currentColor"/>',
   contadino:'<path d="M32 26 V58"/><path d="M20 8 V20 Q20 26 32 26 Q44 26 44 20 V8"/><path d="M32 8 V26"/>',
   luna:'<path d="M40 8 A24 24 0 1 0 54 44 A18 18 0 1 1 40 8 Z"/>'
 };
-const svg = (k, cls='') => `<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
+const svg = (k, cls='') => `<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k] || ICON.contadino}</svg>`;
 
 const ROLES = {
   lupo:{name:'Lupo',team:'Lupi',when:'Ogni notte',desc:'Di giorno si finge contadino. Di notte, d\'accordo con gli altri lupi, sceglie chi sbranare.',tip:'Votate in modo coerente di giorno e non difendetevi troppo tra lupi.'},
   veggente:{name:'Veggente',team:'Villaggio',when:'Ogni notte',desc:'Indica un giocatore e scopre se è un lupo oppure no.',tip:'Rivelarsi troppo presto attira i lupi.'},
-  dottore:{name:'Dottore',team:'Villaggio',when:'Ogni notte',desc:'Sceglie un giocatore da proteggere: se i lupi lo attaccano, sopravvive. Non può proteggere sé stesso né la stessa persona due notti di fila.',tip:'Proteggi chi sembra più utile al villaggio.'},
   guardia:{name:'Guardia del corpo',team:'Villaggio',when:'Ogni notte',desc:'Sceglie un giocatore da difendere: se i lupi lo attaccano, sopravvive. Non può difendere sé stessa né la stessa persona due notti di fila.',tip:'Alterna le protezioni per non essere prevedibile.'},
   becchino:{name:'Becchino',team:'Villaggio',when:'Dalla seconda notte',desc:'Sceglie un giocatore morto e ne scopre il vero ruolo.',tip:'Le informazioni sui morti aiutano a ricostruire chi ha votato chi.'},
-  massone:{name:'Massone',team:'Villaggio',when:'Prima notte',desc:'I due massoni si riconoscono la prima notte: sanno di potersi fidare l\'uno dell\'altro.',tip:'Una coppia sicura è un punto fermo per il villaggio.'},
   innamorato:{name:'Innamorato',team:'Villaggio',when:'Prima notte',desc:'Due contadini innamorati si riconoscono la prima notte. Se uno dei due muore, muore anche l\'altro.',tip:'Proteggete il vostro compagno anche nelle votazioni.'},
   figlio:{name:'Figlio dei lupi',team:'Villaggio, poi Lupi',when:'Se viene sbranato',desc:'Inizia come contadino. Se i lupi lo sbranano non muore: diventa un lupo e dalla notte dopo caccia con loro.',tip:'Finché è umano gioca per il villaggio.'},
   contadino:{name:'Contadino',team:'Villaggio',when:'Mai',desc:'Non ha poteri notturni. Di giorno discute e vota per scoprire i lupi.',tip:'Osserva i voti: dicono più delle parole.'}
 };
-const STEP_LABEL = {coppia:'Coppia',lupi:'Lupi',veggente:'Veggente',becchino:'Becchino',protettore:'Protettore'};
+const MATCH = { innamorati:['innamorato'], lupi:['lupo'], veggente:['veggente'], becchino:['becchino'], guardia:['guardia'] };
+const STEP_LABEL = { innamorati:'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', guardia:'Guardia' };
+const FAKE_NAMES = ['Anna','Bruno','Carla','Dario','Elena','Fabio','Giulia','Luca','Marta','Nico','Olga','Paolo','Rita','Sara','Teo','Ugo','Vera','Zeno','Ada','Ivo'];
 
 /* ---------- STATO ---------- */
-const S = { uid:null, code:null, isMaster:false, meta:null, players:{}, masterUid:null,
-  myRole:null, priv:{}, roles:{}, actions:{}, wolf:{}, secret:{}, votes:{}, myWolf:{},
-  setup:null, showSecret:false, err:'' };
+const S = { uid:null, realUid:null, isAdmin:false, view:'home', adminTab:'test', gamesList:null, wantAdmin:false,
+  code:null, isMaster:false, meta:null, players:{}, myRole:null, priv:{}, roles:{}, actions:{}, wolf:{}, private:{},
+  secret:{}, votes:{}, myWolf:{}, setup:null, _sel:{}, _sent:{} };
 let unsubs = [], wolfUnsub = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P = p => `games/${S.code}/${p}`;
+const G = () => ({ meta:S.meta, roles:S.roles, actions:S.actions, wolf:S.wolf, players:S.players, private:S.private });
 const nameOf = uid => esc(S.players?.[uid]?.name || '?');
 const alive = uid => !!S.meta?.alive?.[uid];
 const playerIds = () => Object.keys(S.players || {}).sort((a,b)=>(S.players[a].at||0)-(S.players[b].at||0));
 const aliveIds = () => playerIds().filter(alive);
-const doneKey = k => `lc_done_${S.code}_${k}`;
-const isDone = k => localStorage.getItem(doneKey(k)) === '1';
-const setDone = k => localStorage.setItem(doneKey(k), '1');
+const stepKey = step => `${S.meta?.gid}_${S.uid}_${S.meta?.n}_${step}`;
+const isDone = k => TEST.on ? !!TEST.done[k] : localStorage.getItem('lc_done_' + k) === '1';
+const setDone = k => { if (TEST.on) TEST.done[k] = 1; else localStorage.setItem('lc_done_' + k, '1'); };
+const app = () => document.getElementById('app');
 
-/* ---------- AVVIO ---------- */
+/* ---------- AVVIO E ACCESSI ---------- */
 onAuthStateChanged(auth, u => {
-  if (!u) { signInAnonymously(auth).catch(e => { document.getElementById('app').innerHTML = `<p class="err">Accesso non riuscito: ${esc(e.message)}</p>`; }); return; }
-  S.uid = u.uid;
+  if (!u) { signInAnonymously(auth).catch(e => { app().innerHTML = `<p class="err">Accesso non riuscito: ${esc(e.message)}</p>`; }); return; }
+  S.uid = S.realUid = u.uid;
   boot();
 });
 
+async function checkAdmin(){
+  S.isAdmin = false;
+  const u = auth.currentUser;
+  if (!u || u.isAnonymous) return;
+  try {
+    const a = await dbGet('admin/uid');
+    if (a.val() === S.uid) S.isAdmin = true;
+    else if (!a.exists()) { await dbSet('admin/uid', S.uid); S.isAdmin = true; }
+  } catch(e){ console.warn(e.message); }
+}
+
 async function boot(){
+  await checkAdmin();
+  if (S.wantAdmin) { S.wantAdmin = false; if (S.isAdmin) return openAdmin(); alert('Questo account non è abilitato come amministratore.'); }
   const params = new URLSearchParams(location.search);
   const g = (params.get('g') || '').toUpperCase();
   const saved = JSON.parse(localStorage.getItem('lc_game') || 'null');
   if (saved && (!g || g === saved.code)) {
-    const m = await get(ref(db, `games/${saved.code}/master`)).catch(()=>null);
+    const m = await dbGet(`games/${saved.code}/master`).catch(()=>null);
     if (m && m.exists()) {
       if (m.val() === S.uid) return enterGame(saved.code, true);
-      const pl = await get(ref(db, `games/${saved.code}/players/${S.uid}`)).catch(()=>null);
+      const pl = await dbGet(`games/${saved.code}/players/${S.uid}`).catch(()=>null);
       if (pl && pl.exists()) return enterGame(saved.code, false);
     }
     localStorage.removeItem('lc_game');
@@ -152,8 +278,8 @@ async function boot(){
 
 /* ---------- HOME ---------- */
 function renderHome(prefill=''){
-  S.code = null;
-  document.getElementById('app').innerHTML = `
+  S.code = null; S.view = 'home';
+  app().innerHTML = `
     <h1>Lupi e Contadini</h1><div class="sub">Il villaggio attende la notte</div>
     <div class="card">
       <h2>Entra in una partita</h2>
@@ -170,16 +296,16 @@ function renderHome(prefill=''){
       <button data-act="create" type="button">Crea una nuova partita</button>
     </div>
     <button class="ghost" data-act="glossary" type="button">Glossario dei ruoli</button>
-    <p class="center muted small">Versione ${APP_VERSION}</p>`;
+    <p class="center muted small">Versione ${APP_VERSION} · <a href="#" data-act="${S.isAdmin?'admin':'login'}" class="link">Area riservata</a></p>`;
 }
 
 async function createGame(){
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   for (let i=0;i<10;i++){
     const code = Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');
-    const ex = await get(ref(db, `games/${code}/master`));
+    const ex = await dbGet(`games/${code}/master`);
     if (ex.exists()) continue;
-    await set(ref(db, `games/${code}`), { master:S.uid, meta:{ phase:'lobby', createdAt:Date.now() } });
+    await dbSet(`games/${code}`, { master:S.uid, meta:{ phase:'lobby', createdAt:Date.now() } });
     return enterGame(code, true);
   }
   alert('Non riesco a creare la partita, riprova.');
@@ -192,26 +318,32 @@ async function joinGame(){
   if (code.length !== 4) { er.textContent = 'Il codice ha 4 lettere.'; return; }
   if (!name) { er.textContent = 'Scrivi il tuo nome.'; return; }
   try {
-    const m = await get(ref(db, `games/${code}/master`));
+    const m = await dbGet(`games/${code}/master`);
     if (!m.exists()) { er.textContent = 'Partita non trovata.'; return; }
     if (m.val() === S.uid) return enterGame(code, true);
-    const me = await get(ref(db, `games/${code}/players/${S.uid}`));
+    const me = await dbGet(`games/${code}/players/${S.uid}`);
     if (!me.exists()) {
-      const ph = await get(ref(db, `games/${code}/meta/phase`));
+      const ph = await dbGet(`games/${code}/meta/phase`);
       if (ph.val() !== 'lobby') { er.textContent = 'La partita è già iniziata.'; return; }
-      await set(ref(db, `games/${code}/players/${S.uid}`), { name, at:Date.now() });
+      await dbSet(`games/${code}/players/${S.uid}`, { name, at:Date.now() });
     }
     localStorage.setItem('lc_name', name);
     enterGame(code, false);
   } catch(e){ er.textContent = 'Errore: ' + e.message; }
 }
 
+function resetGameState(){
+  unsubs.forEach(u=>u()); unsubs = []; wolfUnsub = null;
+  Object.assign(S, { code:null, meta:null, players:{}, roles:{}, actions:{}, wolf:{}, private:{}, secret:{}, votes:{}, priv:{}, myRole:null, myWolf:{}, setup:null });
+}
 function enterGame(code, master){
-  S.code = code; S.isMaster = master;
-  localStorage.setItem('lc_game', JSON.stringify({code, master}));
-  if (new URLSearchParams(location.search).get('g')) history.replaceState(null,'',location.pathname);
-  unsubs.forEach(u=>u()); unsubs = [];
-  const sub = (p, cb) => unsubs.push(onValue(ref(db, P(p)), s => { cb(s.val()); afterData(); }, e => console.warn(p, e.message)));
+  resetGameState();
+  S.code = code; S.isMaster = master; S.view = 'game';
+  if (!TEST.on) {
+    localStorage.setItem('lc_game', JSON.stringify({code, master}));
+    if (new URLSearchParams(location.search).get('g')) history.replaceState(history.state,'',location.pathname);
+  }
+  const sub = (p, cb) => unsubs.push(dbOn(P(p), v => { cb(v); afterData(); }));
   sub('meta', v => { if (!v) { leave(); return; } S.meta = v; });
   sub('players', v => S.players = v || {});
   sub('votes', v => S.votes = v || {});
@@ -219,6 +351,7 @@ function enterGame(code, master){
     sub('roles', v => S.roles = v || {});
     sub('actions', v => S.actions = v || {});
     sub('wolf', v => S.wolf = v || {});
+    sub('private', v => S.private = v || {});
     sub('secret', v => S.secret = v || {});
   } else {
     sub(`roles/${S.uid}`, v => { S.myRole = v; syncWolfSub(); });
@@ -228,33 +361,32 @@ function enterGame(code, master){
 }
 function syncWolfSub(){
   if (S.myRole === 'lupo' && !wolfUnsub) {
-    wolfUnsub = onValue(ref(db, P('wolf')), s => { S.myWolf = s.val() || {}; render(); }, ()=>{});
+    wolfUnsub = dbOn(P('wolf'), v => { S.myWolf = v || {}; render(); });
     unsubs.push(()=>{ wolfUnsub && wolfUnsub(); wolfUnsub = null; });
   }
 }
 function leave(){
-  unsubs.forEach(u=>u()); unsubs=[]; wolfUnsub=null;
+  if (TEST.on) return exitTest();
+  resetGameState();
   localStorage.removeItem('lc_game');
-  Object.assign(S,{code:null,meta:null,players:{},roles:{},actions:{},wolf:{},secret:{},votes:{},priv:{},myRole:null,myWolf:{},setup:null});
   renderHome();
 }
-function afterData(){ if (S.isMaster) masterAuto(); render(); }
+function afterData(){ if (!S.code) return; if (S.isMaster && !TEST.on) masterAuto(); render(); }
 
 /* ---------- COMPOSIZIONE RUOLI ---------- */
 function defaultSetup(n){
-  return { lupi: n<=5?1 : n<=8?2 : n<=12?3 : n<=16?4 : 5, veggente:true, protettore:'dottore',
-    becchino:n>=9, coppia:n>=9?'innamorati':'none', figlio:n>=13, notte:12 };
+  return { lupi: n<=5?1 : n<=8?2 : n<=12?3 : n<=16?4 : 5, veggente:true, guardia:true,
+    becchino:n>=9, innamorati:n>=9, figlio:n>=13, notte:12 };
 }
 function buildRoles(st, n){
   const r = [];
   for (let i=0;i<st.lupi;i++) r.push('lupo');
   if (st.veggente) r.push('veggente');
-  if (st.protettore !== 'none') r.push(st.protettore);
+  if (st.guardia) r.push('guardia');
   if (st.becchino) r.push('becchino');
   if (st.figlio) r.push('figlio');
-  if (st.coppia === 'massoni') r.push('massone','massone');
-  const base = n - r.length - (st.coppia==='innamorati'?2:0);
-  if (st.coppia === 'innamorati') r.push('innamorato','innamorato');
+  const base = n - r.length - (st.innamorati?2:0);
+  if (st.innamorati) r.push('innamorato','innamorato');
   for (let i=0;i<base;i++) r.push('contadino');
   return { list:r, base, ok: base >= 0 && n >= 5 && st.lupi >= 1 };
 }
@@ -264,10 +396,9 @@ function balance(st, n){
   if (!b.ok) return {c:'var(--bad)', t:'Troppi ruoli per il numero di giocatori.'};
   const ratio = n / st.lupi;
   const specials = b.list.filter(x => x!=='lupo' && x!=='contadino').length;
-  const village = n - st.lupi;
   if (ratio < 2.5 || ratio > 5.5) return {c:'var(--bad)', t:`1 lupo ogni ${ratio.toFixed(1)} giocatori: molto sbilanciato.`};
   if (ratio < 3 || ratio > 4.5) return {c:'var(--warn)', t:`1 lupo ogni ${ratio.toFixed(1)} giocatori: fuori dal rapporto 1 ogni 3–4.`};
-  if (specials > Math.ceil(village*0.5)) return {c:'var(--warn)', t:'Molti ruoli speciali rispetto ai contadini semplici.'};
+  if (specials > Math.ceil((n - st.lupi)*0.6)) return {c:'var(--warn)', t:'Molti ruoli speciali rispetto ai contadini semplici.'};
   return {c:'var(--ok)', t:`Equilibrato: 1 lupo ogni ${ratio.toFixed(1)} giocatori.`};
 }
 const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -277,45 +408,43 @@ async function startGame(){
   const b = buildRoles(st, n);
   if (!b.ok) return;
   const roles = shuffle([...b.list]);
-  const R = {}, A = {}, priv = {};
-  ids.forEach((u,i) => { R[u] = roles[i]; A[u] = true; });
-  const group = k => ids.filter(u => R[u] === k);
-  group('lupo').forEach(u => priv[u] = { team: group('lupo').filter(x=>x!==u).map(x=>S.players[x].name) });
-  ['massone','innamorato'].forEach(k => group(k).forEach(u => priv[u] = { team: group(k).filter(x=>x!==u).map(x=>S.players[x].name) }));
-  const upd = {};
-  upd[P('roles')] = R; upd[P('private')] = priv; upd[P('secret')] = { lastProtect:null, log:[] };
-  upd[P('actions')] = null; upd[P('wolf')] = null; upd[P('votes')] = null;
-  upd[P('meta/alive')] = A; upd[P('meta/settings')] = st; upd[P('meta/phase')] = 'reveal';
-  upd[P('meta/inGame')] = [...new Set(roles)];
-  await update(ref(db), upd);
+  const Rl = {}, A = {}, priv = {};
+  ids.forEach((u,i) => { Rl[u] = roles[i]; A[u] = true; });
+  const group = k => ids.filter(u => Rl[u] === k);
+  ['lupo','innamorato'].forEach(k => group(k).forEach(u => priv[u] = { team: group(k).filter(x=>x!==u).map(x=>S.players[x].name) }));
+  const settings = { lupi:st.lupi, veggente:st.veggente, guardia:st.guardia, becchino:st.becchino, innamorati:st.innamorati, figlio:st.figlio, notte:st.notte };
+  await dbUpdate({
+    [P('roles')]:Rl, [P('private')]:priv, [P('secret')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null,
+    [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal',
+    [P('meta/gid')]:Date.now().toString(36) + Math.random().toString(36).slice(2,6)
+  });
 }
 
 /* ---------- NOTTE ---------- */
-function stepsFor(n){
-  const st = S.meta.settings, s = [];
-  if (n === 1 && st.coppia !== 'none') s.push('coppia');
+function stepsFor(n, st){
+  const s = [];
+  if (n === 1 && st.innamorati) s.push('innamorati');
   s.push('lupi');
   if (st.veggente) s.push('veggente');
   if (n >= 2 && st.becchino) s.push('becchino');
-  if (st.protettore !== 'none') s.push('protettore');
+  if (st.guardia) s.push('guardia');
   return s;
 }
-function holdersOf(step, roles){
-  const R = roles || S.roles;
-  const match = { coppia:['massone','innamorato'], lupi:['lupo'], veggente:['veggente'], becchino:['becchino'], protettore:['dottore','guardia'] }[step] || [];
-  return Object.keys(R).filter(u => match.includes(R[u]) && alive(u));
+function holdersOf(step, g=G()){
+  const Rl = g.roles || {}, A = g.meta?.alive || {};
+  return Object.keys(Rl).filter(u => (MATCH[step]||[]).includes(Rl[u]) && A[u]);
 }
 function myStep(){
   const m = S.meta; if (!m || m.phase !== 'night' || !alive(S.uid)) return null;
   const step = m.steps[m.step];
-  const match = { coppia:['massone','innamorato'], lupi:['lupo'], veggente:['veggente'], becchino:['becchino'], protettore:['dottore','guardia'] }[step] || [];
-  return match.includes(S.myRole) ? step : null;
+  return (MATCH[step]||[]).includes(S.myRole) ? step : null;
 }
 async function startNight(n){
-  await update(ref(db, P('meta')), { phase:'night', n, steps:stepsFor(n), step:0, stepAt:Date.now(), dayDeaths:null });
+  await dbUpdate({ [P('meta/phase')]:'night', [P('meta/n')]:n, [P('meta/steps')]:stepsFor(n, S.meta.settings),
+    [P('meta/step')]:0, [P('meta/stepAt')]:Date.now(), [P('meta/dayDeaths')]:null });
 }
-function wolfAgreement(){
-  const n = S.meta.n, wolves = holdersOf('lupi'), v = S.wolf?.[n] || {};
+function wolfAgreement(g=G()){
+  const n = g.meta.n, wolves = holdersOf('lupi', g), v = g.wolf?.[n] || {};
   const picks = wolves.map(u => v[u]).filter(Boolean);
   if (picks.length === wolves.length && picks.length > 0 && picks.every(x => x === picks[0])) return picks[0];
   return null;
@@ -329,25 +458,28 @@ function stepReady(){
 }
 async function nextStep(){
   const m = S.meta;
-  if (m.step < m.steps.length - 1) await update(ref(db, P('meta')), { step:m.step+1, stepAt:Date.now() });
+  if (m.step < m.steps.length - 1) await dbUpdate({ [P('meta/step')]:m.step+1, [P('meta/stepAt')]:Date.now() });
   else await resolveNight();
 }
+/* risposte a Veggente e Becchino: calcolate dal narratore (o dal motore di test) */
+function computeAnswers(g){
+  const out = {}, m = g?.meta; if (!m || m.phase !== 'night') return out;
+  const n = m.n, acts = g.actions?.[n] || {};
+  for (const [u,t] of Object.entries(acts)) {
+    const r = g.roles?.[u];
+    if (r === 'veggente') { const k = `${n}_veggente`; if (!g.private?.[u]?.res?.[k]) out[`private/${u}/res/${k}`] = { text:`${g.players?.[t]?.name} ${g.roles?.[t]==='lupo' ? 'è un lupo.' : 'non è un lupo.'}` }; }
+    if (r === 'becchino' && t !== 'none') { const k = `${n}_becchino`; if (!g.private?.[u]?.res?.[k]) out[`private/${u}/res/${k}`] = { text:`${g.players?.[t]?.name} era: ${ROLES[g.roles?.[t]]?.name}.` }; }
+  }
+  return out;
+}
 function masterAuto(){
-  const m = S.meta; if (!m || m.phase !== 'night') return;
-  const n = m.n, acts = S.actions?.[n] || {};
-  Object.entries(acts).forEach(([u,t]) => {
-    const r = S.roles[u];
-    if (r === 'veggente') {
-      const key = `${n}_veggente`; if (S._ans?.[u+key]) return;
-      (S._ans ||= {})[u+key] = 1;
-      set(ref(db, P(`private/${u}/res/${key}`)), { text: `${S.players[t]?.name} ${S.roles[t]==='lupo' ? 'è un lupo.' : 'non è un lupo.'}` });
-    }
-    if (r === 'becchino' && t !== 'none') {
-      const key = `${n}_becchino`; if (S._ans?.[u+key]) return;
-      (S._ans ||= {})[u+key] = 1;
-      set(ref(db, P(`private/${u}/res/${key}`)), { text: `${S.players[t]?.name} era: ${ROLES[S.roles[t]]?.name}.` });
-    }
-  });
+  const o = computeAnswers(G()); const keys = Object.keys(o); if (!keys.length) return;
+  const upd = {}; keys.forEach(k => upd[P(k)] = o[k]); dbUpdate(upd);
+}
+function testAuto(){
+  const g = mGet('games/TEST'); const o = computeAnswers(g);
+  const keys = Object.keys(o); if (!keys.length) return;
+  keys.forEach(k => mSet('games/TEST/' + k, o[k]));
 }
 function killChain(ids, aliveMap, roles){
   const dead = new Set(ids);
@@ -366,7 +498,7 @@ function winner(aliveMap, roles){
 async function resolveNight(){
   const m = S.meta, n = m.n, acts = S.actions?.[n] || {};
   const target = wolfAgreement();
-  const protUid = holdersOf('protettore')[0];
+  const protUid = holdersOf('guardia')[0];
   const prot = protUid ? acts[protUid] : null;
   const aliveMap = {...m.alive}, roles = {...S.roles}, upd = {};
   let deaths = [], note = '';
@@ -379,7 +511,7 @@ async function resolveNight(){
       const wolves = Object.keys(roles).filter(u => roles[u]==='lupo');
       wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(x=>S.players[x].name));
     } else deaths = killChain([target], aliveMap, roles);
-  } else if (target && target === prot) note = `${S.players[target].name} è stato protetto.`;
+  } else if (target && target === prot) note = `${S.players[target].name} è stato protetto dalla Guardia.`;
   if (protUid) upd[P(`private/${protUid}/blocked`)] = prot || null;
   upd[P('meta/alive')] = aliveMap;
   upd[P('meta/lastDeaths')] = deaths.length ? deaths : null;
@@ -387,7 +519,7 @@ async function resolveNight(){
   const win = winner(aliveMap, roles);
   if (win) Object.assign(upd, endPayload(win, roles));
   else upd[P('meta/phase')] = 'dawn';
-  await update(ref(db), upd);
+  await dbUpdate(upd);
 }
 function endPayload(win, roles){
   return { [P('meta/phase')]:'end', [P('meta/winner')]:win, [P('meta/reveal')]:roles };
@@ -395,8 +527,7 @@ function endPayload(win, roles){
 
 /* ---------- GIORNO ---------- */
 async function openVote(){
-  const m = S.meta;
-  await update(ref(db, P('meta')), { phase:'day', d:m.n, round:1, candidates:aliveIds() });
+  await dbUpdate({ [P('meta/phase')]:'day', [P('meta/d')]:S.meta.n, [P('meta/round')]:1, [P('meta/candidates')]:aliveIds() });
 }
 function tally(){
   const m = S.meta, v = S.votes?.[m.d]?.[m.round] || {}, c = {};
@@ -406,34 +537,168 @@ function tally(){
   const top = max ? Object.keys(c).filter(u => c[u].length === max) : [];
   return { c, max, top, voted:Object.keys(v).filter(alive).length };
 }
-async function ballot(top){
-  await update(ref(db, P('meta')), { round:S.meta.round+1, candidates:top });
-}
+async function ballot(top){ await dbUpdate({ [P('meta/round')]:S.meta.round+1, [P('meta/candidates')]:top }); }
 async function burn(uid){
-  const m = S.meta, aliveMap = {...m.alive};
+  const aliveMap = {...S.meta.alive};
   const deaths = killChain([uid], aliveMap, S.roles);
   const upd = { [P('meta/alive')]:aliveMap, [P('meta/dayDeaths')]:deaths };
   const win = winner(aliveMap, S.roles);
   if (win) Object.assign(upd, endPayload(win, S.roles));
   else upd[P('meta/phase')] = 'sunset';
-  await update(ref(db), upd);
+  await dbUpdate(upd);
 }
 async function removePlayer(uid){
   if (!confirm(`Eliminare ${S.players[uid]?.name} dalla partita?`)) return;
-  if (S.meta.phase === 'lobby') return remove(ref(db, P(`players/${uid}`)));
+  if (S.meta.phase === 'lobby') return dbSet(P(`players/${uid}`), null);
   const aliveMap = {...S.meta.alive}; aliveMap[uid] = false;
   const upd = { [P('meta/alive')]:aliveMap };
   const win = winner(aliveMap, S.roles);
   if (win) Object.assign(upd, endPayload(win, S.roles));
-  await update(ref(db), upd);
+  await dbUpdate(upd);
+}
+async function newGameSamePlayers(){
+  await dbUpdate({ [P('meta/phase')]:'lobby', [P('meta/winner')]:null, [P('meta/reveal')]:null, [P('meta/alive')]:null,
+    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
+    [P('roles')]:null, [P('private')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null, [P('secret')]:null });
 }
 
-/* ---------- RENDER ---------- */
+/* ---------- AREA DI TEST ---------- */
+function startTest(count){
+  count = Math.max(5, Math.min(20, parseInt(count,10) || 8));
+  resetGameState();
+  TEST.on = true; TEST.subs.clear(); TEST.done = {};
+  const players = {};
+  for (let i=0;i<count;i++) players['T-' + (i+1)] = { name:FAKE_NAMES[i], at:i+1 };
+  TEST.tree = { games:{ TEST:{ master:'T-M', meta:{ phase:'lobby', createdAt:Date.now() }, players } } };
+  S.uid = 'T-M';
+  enterGame('TEST', true);
+}
+function exitTest(){
+  resetGameState();
+  TEST.on = false; TEST.subs.clear(); TEST.tree = {}; TEST.done = {};
+  S.uid = S.realUid; S._sel = {}; S._sent = {};
+  openAdmin();
+}
+function switchView(uid){
+  S.uid = uid;
+  enterGame('TEST', uid === 'T-M');
+}
+async function addFake(){
+  const pl = mGet('games/TEST/players') || {};
+  const used = new Set(Object.values(pl).map(p => p.name));
+  const name = FAKE_NAMES.find(n => !used.has(n)) || ('Ospite ' + (Object.keys(pl).length+1));
+  const id = 'T-' + Date.now().toString(36);
+  await dbSet(`games/TEST/players/${id}`, { name, at:Date.now() });
+}
+async function testRandom(){
+  const g = mGet('games/TEST'); if (!g) return;
+  const m = g.meta, rnd = a => a.length ? a[Math.floor(Math.random()*a.length)] : null;
+  const al = Object.keys(m.alive||{}).filter(u => m.alive[u]);
+  const o = {};
+  if (m.phase === 'night') {
+    const step = m.steps[m.step], h = holdersOf(step, g), n = m.n;
+    if (step === 'lupi') {
+      const t = rnd(al.filter(u => g.roles[u] !== 'lupo'));
+      h.forEach(u => { if (t) o[`games/TEST/wolf/${n}/${u}`] = t; });
+    } else h.forEach(u => {
+      let t;
+      if (step === 'innamorati') t = 'ok';
+      else if (step === 'becchino') t = rnd(Object.keys(g.players).filter(x => !m.alive[x])) || 'none';
+      else { const bl = g.private?.[u]?.blocked; t = rnd(al.filter(x => x !== u && x !== bl)); }
+      if (t) o[`games/TEST/actions/${n}/${u}`] = t;
+    });
+    h.forEach(u => TEST.done[`${m.gid}_${u}_${n}_${step}`] = 1);
+  } else if (m.phase === 'day') {
+    al.forEach(u => { const c = (m.candidates||[]).filter(x => x !== u); const t = rnd(c); if (t) o[`games/TEST/votes/${m.d}/${m.round}/${u}`] = t; });
+  } else return;
+  await dbUpdate(o);
+}
+function testBar(){
+  const ids = playerIds(), m = S.meta;
+  const opts = [`<option value="T-M" ${S.uid==='T-M'?'selected':''}>Narratore</option>`].concat(ids.map(u => {
+    const r = S.isMaster ? S.roles?.[u] : (mGet(`games/TEST/roles/${u}`));
+    return `<option value="${u}" ${S.uid===u?'selected':''}>${nameOf(u)}${r?' · '+ROLES[r]?.name:''}${m?.alive && !alive(u)?' †':''}</option>`;
+  }));
+  const canRnd = m && (m.phase === 'night' || m.phase === 'day');
+  return `<div class="testbar"><div class="row"><b style="flex:0;color:var(--gold2);white-space:nowrap">Test</b>
+      <select id="testview" aria-label="Vista">${opts.join('')}</select></div>
+    <div class="row">
+      ${m?.phase==='lobby' ? '<button class="mini" data-act="addfake" type="button">+ Giocatore</button>' : ''}
+      ${canRnd ? `<button class="mini" data-act="rnd" type="button">${m.phase==='night'?'Azioni casuali':'Voti casuali'}</button>` : ''}
+      <button class="mini ghost" data-act="exittest" type="button">Esci dal test</button></div></div>`;
+}
+
+/* ---------- AREA RISERVATA ---------- */
+function openLogin(){
+  showModal(`<h1>Area riservata</h1><div class="sub">Accesso amministratore</div>
+    <div class="card"><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="username">
+    <label for="apass">Password</label><input id="apass" type="password" autocomplete="current-password">
+    <div class="err" id="aerr" aria-live="polite"></div>
+    <button class="primary" data-act="dologin" type="button">Accedi</button>
+    <p class="small muted">Accedi fuori da una partita in corso: il cambio utente fa uscire dalla partita.</p></div>`);
+}
+async function doLogin(){
+  const em = document.getElementById('aemail').value.trim(), pw = document.getElementById('apass').value;
+  const er = document.getElementById('aerr');
+  if (!em || !pw) { er.textContent = 'Inserisci email e password.'; return; }
+  try { S.wantAdmin = true; await signInWithEmailAndPassword(auth, em, pw); history.back(); }
+  catch(e){ S.wantAdmin = false; er.textContent = 'Accesso non riuscito: controlla email e password.'; }
+}
+function openAdmin(){
+  if (!S.isAdmin) return renderHome();
+  S.view = 'admin';
+  if (S.adminTab === 'partite') loadGames();
+  renderAdmin();
+}
+async function loadGames(){
+  try { const s = await fget(R('games')); S.gamesList = s.val() || {}; }
+  catch(e){ S.gamesList = { _err:e.message }; }
+  if (S.view === 'admin') renderAdmin();
+}
+function mdToHtml(t){
+  return esc(t.trim()).split('\n').map(l => l.startsWith('## ') ? `<h2>${l.slice(3)}</h2>` : l.startsWith('- ') ? `<li>${l.slice(2)}</li>` : l ? `<p>${l}</p>` : '').join('')
+    .replace(/(<li>.*?<\/li>)+/g, x => `<ul class="notes">${x}</ul>`);
+}
+function renderAdmin(){
+  const tab = S.adminTab;
+  const tabs = [['test','Test'],['partite','Partite'],['versioni','Versioni'],['assistente','Assistente']]
+    .map(([k,l]) => `<button class="mini ${tab===k?'':'ghost'}" data-act="tab" data-t="${k}" type="button">${l}</button>`).join('');
+  let body = '';
+  if (tab === 'test') body = `<div class="card"><h2>Area di test</h2>
+      <p class="small muted">Partita simulata solo su questo telefono, senza usare Firebase. Puoi passare dalla vista del narratore a quella di ogni giocatore, far agire i ruoli a caso di notte e far votare a caso di giorno.</p>
+      <label for="tcount">Giocatori finti</label><input id="tcount" type="number" min="5" max="20" value="8">
+      <button class="primary" data-act="test" type="button">Avvia partita di prova</button></div>`;
+  if (tab === 'partite') {
+    const L = S.gamesList;
+    if (!L) body = '<div class="card"><p class="muted">Caricamento…</p></div>';
+    else if (L._err) body = `<div class="card"><p class="err">${esc(L._err)}</p><p class="small muted">Controlla di aver pubblicato le regole della versione 2.</p></div>`;
+    else {
+      const rows = Object.entries(L).sort((a,b)=>(b[1].meta?.createdAt||0)-(a[1].meta?.createdAt||0)).map(([c,g]) => {
+        const h = g.meta?.createdAt ? Math.round((Date.now()-g.meta.createdAt)/3600000) : '?';
+        return `<li><span><b>${esc(c)}</b> <span class="chip">${esc(g.meta?.phase||'?')}</span><br><span class="small muted">${Object.keys(g.players||{}).length} giocatori · ${h} ore fa</span></span>
+          <button class="mini ghost" data-act="delgame" data-c="${esc(c)}" type="button">Cancella</button></li>`; }).join('');
+      body = `<div class="card"><h2>Partite su Firebase</h2><ul class="list">${rows || '<li class="muted">Nessuna partita.</li>'}</ul>
+        <button data-act="delold" type="button">Cancella partite più vecchie di 12 ore</button>
+        <button class="ghost" data-act="reload" type="button">Aggiorna</button></div>`;
+    }
+  }
+  if (tab === 'versioni') body = `<div class="card">${mdToHtml(document.getElementById('release-notes').textContent)}</div>`;
+  if (tab === 'assistente') body = `<div class="card"><h2>Documento per l'assistente</h2>
+      <p class="small muted">Da allegare o incollare quando chiedi modifiche all'app.</p>
+      <button data-act="copydoc" type="button">Copia il documento</button>
+      <pre class="doc">${esc(document.getElementById('ai-doc').textContent.trim())}</pre></div>`;
+  app().innerHTML = `<h1>Area riservata</h1><div class="sub">${esc(auth.currentUser?.email||'')} · versione ${APP_VERSION}</div>
+    <div class="row" style="flex-wrap:wrap">${tabs}</div>${body}
+    <button class="ghost" data-act="home" type="button">Torna al gioco</button>
+    <button class="ghost" data-act="logout" type="button">Esci dall'account</button>`;
+}
+
+/* ---------- RENDER GIOCO ---------- */
 function render(){
-  if (!S.code) return;
+  if (!S.code || S.view !== 'game') return;
   const m = S.meta; if (!m) return;
   const html = S.isMaster ? renderMaster(m) : renderPlayer(m);
-  document.getElementById('app').innerHTML = `
+  app().innerHTML = `${TEST.on ? testBar() : ''}
     <div class="topbar"><span>Partita <b style="color:var(--gold2)">${S.code}</b>${S.isMaster?' · Narratore':''}</span><span>${phaseLabel(m)}</span></div>
     ${html}
     <button class="fab" data-act="glossary" type="button">Glossario</button>`;
@@ -442,41 +707,36 @@ function phaseLabel(m){
   return {lobby:'Sala d\'attesa',reveal:'Ruoli',night:`Notte ${m.n}`,dawn:`Alba ${m.n}`,day:`Giorno ${m.d}${m.round>1?' · ballottaggio':''}`,sunset:'Tramonto',end:'Fine'}[m.phase] || '';
 }
 const deathText = list => list && list.length ? list.map(nameOf).join(' e ') : null;
-const roleCard = (r, extra='') => `<span class="secret">${svg(r==='figlio'?'figlio':r,'role-ico')}<div class="role-name">${ROLES[r]?.name||''}</div><div class="small muted">${ROLES[r]?.team||''}</div><p class="small">${ROLES[r]?.desc||''}</p>${extra}</span>`;
+const roleCard = r => `<span class="secret">${svg(r,'role-ico')}<div class="role-name">${ROLES[r]?.name||''}</div><div class="small muted">${ROLES[r]?.team||''}</div><p class="small">${ROLES[r]?.desc||''}</p></span>`;
 const holdBox = (cover, secret) => `<div class="hold" role="button" tabindex="0" aria-label="Tieni premuto per vedere"><span class="cover">${cover}</span>${secret}</div>`;
 
-/* ---- Master ---- */
+/* ---- Narratore ---- */
 function renderMaster(m){
   const ids = playerIds();
   if (m.phase === 'lobby') {
     const n = ids.length;
-    if (!S.setup || S.setup._n !== n) S.setup = {...defaultSetup(n), ...(S.setup && S.setup._manual ? S.setup : {}), _n:n};
+    if (!S.setup || S.setup._n !== n) S.setup = { ...defaultSetup(n), ...(S.setup && S.setup._manual ? S.setup : {}), _n:n };
     const st = S.setup, b = buildRoles(st, n), bal = balance(st, n);
     const url = location.origin + location.pathname + '?g=' + S.code;
     let qr = '';
-    try { const q = qrcode(0,'M'); q.addData(url); q.make(); qr = q.createSvgTag({cellSize:5, margin:2, scalable:true}); } catch(e){}
+    if (!TEST.on) { try { const q = qrcode(0,'M'); q.addData(url); q.make(); qr = q.createSvgTag({cellSize:5, margin:2, scalable:true}); } catch(e){} }
     const counts = {}; b.list.forEach(r => counts[r] = (counts[r]||0)+1);
+    const chk = (k, l) => `<label class="chk"><input type="checkbox" ${st[k]?'checked':''} data-set="${k}"> ${l}</label>`;
     return `
-      <div class="card center"><div class="muted small">Inquadrate il QR o andate al link e inserite il codice</div>
+      ${TEST.on ? '<div class="card center small muted">Partita di prova: QR code e link non attivi.</div>' : `<div class="card center"><div class="muted small">Inquadrate il QR o andate al link e inserite il codice</div>
         <div class="qr">${qr}</div><div class="code">${S.code}</div>
-        <button class="mini ghost" data-act="copylink" data-url="${esc(url)}" type="button">Copia link</button></div>
+        <button class="mini ghost" data-act="copylink" data-url="${esc(url)}" type="button">Copia link</button></div>`}
       <div class="card"><h2>Giocatori (${n})</h2>
         <ul class="list">${ids.map(u=>`<li><span>${nameOf(u)}</span><button class="mini ghost" data-act="kick" data-u="${u}" type="button">Togli</button></li>`).join('') || '<li class="muted">In attesa dei giocatori…</li>'}</ul></div>
       <div class="card"><h2>Ruoli in gioco</h2>
         <label for="s-lupi">Lupi</label>
         <input id="s-lupi" type="number" min="1" max="8" value="${st.lupi}" data-set="lupi">
-        <label><input type="checkbox" ${st.veggente?'checked':''} data-set="veggente" style="width:auto"> Veggente</label>
-        <label for="s-prot">Protettore</label>
-        <select id="s-prot" data-set="protettore"><option value="dottore" ${st.protettore==='dottore'?'selected':''}>Dottore</option><option value="guardia" ${st.protettore==='guardia'?'selected':''}>Guardia del corpo</option><option value="none" ${st.protettore==='none'?'selected':''}>Nessuno</option></select>
-        <label><input type="checkbox" ${st.becchino?'checked':''} data-set="becchino" style="width:auto"> Becchino</label>
-        <label for="s-cop">Coppia</label>
-        <select id="s-cop" data-set="coppia"><option value="none" ${st.coppia==='none'?'selected':''}>Nessuna</option><option value="massoni" ${st.coppia==='massoni'?'selected':''}>Massoni</option><option value="innamorati" ${st.coppia==='innamorati'?'selected':''}>Innamorati</option></select>
-        <label><input type="checkbox" ${st.figlio?'checked':''} data-set="figlio" style="width:auto"> Figlio dei lupi</label>
+        ${chk('veggente','Veggente')}${chk('guardia','Guardia del corpo')}${chk('becchino','Becchino')}${chk('innamorati','Innamorati')}${chk('figlio','Figlio dei lupi')}
         <label for="s-notte">Attesa per i ruoli morti o assenti (secondi)</label>
         <input id="s-notte" type="number" min="5" max="60" value="${st.notte}" data-set="notte">
         <p class="small"><span class="bal" style="background:${bal.c}"></span>${bal.t}</p>
-        <p class="small muted">${Object.entries(counts).map(([r,c])=>`${ROLES[r].name} ×${c}`).join(' · ') || ''}</p>
-        ${st.coppia==='innamorati' && b.base < 0 ? '<p class="err">Per gli innamorati servono almeno 2 contadini semplici.</p>' : ''}
+        <p class="small muted">${Object.entries(counts).map(([r,c])=>`${ROLES[r].name} ×${c}`).join(' · ')}</p>
+        ${st.innamorati && b.base < 0 ? '<p class="err">Per gli innamorati servono almeno 2 contadini semplici.</p>' : ''}
         <button class="primary" data-act="start" type="button" ${b.ok?'':'disabled'}>Distribuisci i ruoli</button>
       </div>
       <button class="ghost" data-act="endgame" type="button">Chiudi partita</button>`;
@@ -502,9 +762,9 @@ function renderMaster(m){
 }
 function masterNight(m){
   const step = m.steps[m.step], h = holdersOf(step), n = m.n;
-  const protName = ROLES[m.settings.protettore]?.name || 'Protettore';
-  const call = { coppia: m.settings.coppia==='massoni'?'Massoni':'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', protettore:protName }[step];
-  const plural = ['coppia','lupi'].includes(step);
+  const call = { innamorati:'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', guardia:'Guardia del corpo' }[step];
+  const plural = ['innamorati','lupi'].includes(step);
+  const verb = { innamorati:' e riconoscetevi', lupi:' e scegliete la vittima', veggente:' e scegli chi indagare', becchino:' e scegli quale morto esaminare', guardia:' e scegli chi proteggere' }[step];
   let body = '';
   if (h.length === 0) {
     const left = Math.max(0, Math.ceil(((m.settings.notte||12)*1000 - (Date.now()-m.stepAt))/1000));
@@ -520,7 +780,7 @@ function masterNight(m){
   const ready = stepReady(), last = m.step === m.steps.length-1;
   return `<div class="card">
       <div class="steps">${m.steps.map((s,i)=>`<span class="${i===m.step?'cur':i<m.step?'done':''}">${STEP_LABEL[s]}</span>`).join('')}</div>
-      <div class="script">${call}, ${plural?'aprite':'apri'} gli occhi${step==='coppia'?' e riconoscetevi':step==='lupi'?' e scegliete la vittima':step==='veggente'?' e scegli chi indagare':step==='becchino'?' e scegli quale morto esaminare':' e scegli chi proteggere'}.</div>
+      <div class="script">${call}, ${plural?'aprite':'apri'} gli occhi${verb}.</div>
       ${body}
       <div class="script small">Poi: "${call}, ${plural?'chiudete':'chiudi'} gli occhi."</div>
       <button class="primary" data-act="nextstep" type="button" ${ready?'':'disabled'}>${last?'Fine notte: calcola l\'alba':'Avanti'}</button>
@@ -550,10 +810,10 @@ function secretPanel(){
     <ul class="list">${ids.filter(alive).map(u=>`<li><span>${nameOf(u)}</span><button class="mini ghost" data-act="kick" data-u="${u}" type="button">Elimina</button></li>`).join('')}</ul></details></div>`;
 }
 function endScreen(m){
-  const R = m.reveal || {};
+  const Rv = m.reveal || {};
   return `<div class="card center"><h2>${m.winner==='lupi'?'Vincono i Lupi':'Vince il Villaggio'}</h2>
     ${svg(m.winner==='lupi'?'lupo':'contadino','role-ico')}</div>
-    <div class="card"><h2>Tutti i ruoli</h2><ul class="list">${playerIds().map(u=>`<li><span class="${alive(u)?'':'dead'}">${nameOf(u)}</span><span>${ROLES[R[u]]?.name||''}</span></li>`).join('')}</ul></div>`;
+    <div class="card"><h2>Tutti i ruoli</h2><ul class="list">${playerIds().map(u=>`<li><span class="${alive(u)?'':'dead'}">${nameOf(u)}</span><span>${ROLES[Rv[u]]?.name||''}</span></li>`).join('')}</ul></div>`;
 }
 
 /* ---- Giocatore ---- */
@@ -562,15 +822,13 @@ function renderPlayer(m){
   const me = nameOf(S.uid);
   if (m.phase === 'lobby') return `<h1>Benvenuto, ${me}</h1><div class="sub">Il narratore sta preparando la partita</div>
     <div class="card"><h2>Al tavolo (${playerIds().length})</h2><ul class="list">${playerIds().map(u=>`<li>${nameOf(u)}</li>`).join('')}</ul></div>
-    <button class="ghost" data-act="leave" type="button">Esci</button>`;
-  if (m.phase === 'end') return endScreen(m) + `<button data-act="leave" type="button">Esci</button>`;
+    ${TEST.on ? '' : '<button class="ghost" data-act="leave" type="button">Esci</button>'}`;
+  if (m.phase === 'end') return endScreen(m) + (TEST.on ? '' : `<button data-act="leave" type="button">Esci</button>`);
   const r = S.myRole;
-  const myCard = `<div class="card">${holdBox('Tieni premuto per vedere il tuo ruolo', roleCard(r))}</div>`;
-  if (!alive(S.uid)) return `<div class="sleep">${svg('luna','moon')}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${publicInfo(m)}`;
-  if (m.phase === 'reveal') return `<h2 class="center">Il tuo ruolo</h2>${myCard}<p class="center muted small">Telefono verso di te, luminosità bassa.</p>`;
+  if (!alive(S.uid)) return `<div class="sleep">${svg('luna','moon')}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${m.phase==='day'?`<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`:''}`;
+  if (m.phase === 'reveal') return `<h2 class="center">Il tuo ruolo</h2><div class="card">${holdBox('Tieni premuto per vedere il tuo ruolo', roleCard(r))}</div><p class="center muted small">Telefono verso di te, luminosità bassa.</p>`;
   if (m.phase === 'night') {
-    const step = myStep();
-    const k = `${m.n}_${step}`;
+    const step = myStep(), k = stepKey(step);
     if (!step || isDone(k)) return sleepScreen();
     return playerAction(m, step, k);
   }
@@ -584,16 +842,12 @@ function nightMsg(m){
   const msg = S.priv?.msg && S.priv.msg.n === m.n ? esc(S.priv.msg.text) : 'Nessun messaggio.';
   return holdBox('Tieni premuto: messaggi della notte', `<span class="secret">${msg}</span>`);
 }
-function publicInfo(m){
-  if (m.phase === 'day') { return `<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`; }
-  return '';
-}
 function playerAction(m, step, k){
   const n = m.n, others = aliveIds().filter(u => u !== S.uid);
-  const sel = S._sel?.[k];
+  const sel = S._sel[k];
   const pickList = (ids, blocked=[]) => ids.map(u => `<button class="pick ${sel===u?'sel':''}" data-act="pick" data-k="${k}" data-u="${u}" type="button" ${blocked.includes(u)?'disabled':''}>${nameOf(u)}${blocked.includes(u)?' <span class="chip">protetto la notte scorsa</span>':''}</button>`).join('');
-  if (step === 'coppia') {
-    return `<div class="card"><h2>Apri gli occhi</h2>${holdBox('Tieni premuto per vedere il tuo compagno', `<span class="secret">${svg(S.myRole,'role-ico')}<div class="role-name">${esc((S.priv.team||[]).join(', '))}</div><p class="small">${S.myRole==='innamorato'?'Se uno di voi muore, muore anche l\'altro.':'Potete fidarvi l\'uno dell\'altro.'}</p></span>`)}
+  if (step === 'innamorati') {
+    return `<div class="card"><h2>Apri gli occhi</h2>${holdBox('Tieni premuto per vedere il tuo compagno', `<span class="secret">${svg('innamorato','role-ico')}<div class="role-name">${esc((S.priv.team||[]).join(', '))}</div><p class="small">Se uno di voi muore, muore anche l'altro.</p></span>`)}
       <button class="primary" data-act="ack" data-k="${k}" type="button">Ho visto, torno a dormire</button></div>`;
   }
   if (step === 'lupi') {
@@ -610,7 +864,7 @@ function playerAction(m, step, k){
   }
   if (step === 'veggente') {
     const res = S.priv?.res?.[`${n}_veggente`];
-    if (S._sent?.[k]) return `<div class="card"><h2>La visione</h2>${holdBox('Tieni premuto per leggere', `<span class="secret">${res?esc(res.text):'Attendi…'}</span>`)}
+    if (S._sent[k]) return `<div class="card"><h2>La visione</h2>${holdBox('Tieni premuto per leggere', `<span class="secret">${res?esc(res.text):'Attendi…'}</span>`)}
       <button class="primary" data-act="ack-local" data-k="${k}" type="button" ${res?'':'disabled'}>Torno a dormire</button></div>`;
     return `<div class="card"><h2>Chi vuoi indagare?</h2>${pickList(others)}
       <button class="primary" data-act="send" data-k="${k}" type="button" ${sel?'':'disabled'}>Conferma</button></div>`;
@@ -618,13 +872,13 @@ function playerAction(m, step, k){
   if (step === 'becchino') {
     const dead = playerIds().filter(u => !alive(u));
     const res = S.priv?.res?.[`${n}_becchino`];
-    if (S._sent?.[k]) return `<div class="card"><h2>La tomba</h2>${holdBox('Tieni premuto per leggere', `<span class="secret">${res?esc(res.text):'Nessun morto da esaminare.'}</span>`)}
+    if (S._sent[k]) return `<div class="card"><h2>La tomba</h2>${holdBox('Tieni premuto per leggere', `<span class="secret">${res?esc(res.text):'Nessun morto da esaminare.'}</span>`)}
       <button class="primary" data-act="ack-local" data-k="${k}" type="button">Torno a dormire</button></div>`;
     if (!dead.length) return `<div class="card"><h2>Nessun morto da esaminare</h2><button class="primary" data-act="send" data-k="${k}" data-none="1" type="button">Torno a dormire</button></div>`;
     return `<div class="card"><h2>Quale morto vuoi esaminare?</h2>${pickList(dead)}
       <button class="primary" data-act="send" data-k="${k}" type="button" ${sel?'':'disabled'}>Conferma</button></div>`;
   }
-  if (step === 'protettore') {
+  if (step === 'guardia') {
     const blocked = S.priv?.blocked ? [S.priv.blocked] : [];
     return `<div class="card"><h2>Chi vuoi proteggere?</h2>${pickList(others, blocked)}
       <button class="primary" data-act="send" data-k="${k}" data-done="1" type="button" ${sel?'':'disabled'}>Conferma e torna a dormire</button></div>`;
@@ -645,6 +899,7 @@ function playerDay(m){
 /* ---------- EVENTI ---------- */
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (b.tagName === 'A') e.preventDefault();
   const a = b.dataset.act, u = b.dataset.u, k = b.dataset.k;
   try {
     switch(a){
@@ -663,56 +918,80 @@ document.addEventListener('click', async e => {
       case 'ballot': await ballot(tally().top); break;
       case 'burn': if (confirm(`Confermi il rogo di ${S.players[u].name}?`)) await burn(u); break;
       case 'nextnight': await startNight(S.meta.n+1); break;
-      case 'newgame': await update(ref(db, P('meta')), {phase:'lobby', winner:null, reveal:null, alive:null, n:null, d:null, lastDeaths:null, dayDeaths:null}); await update(ref(db), {[P('roles')]:null,[P('private')]:null,[P('actions')]:null,[P('wolf')]:null,[P('votes')]:null,[P('secret')]:null}); break;
-      case 'endgame': if (confirm('Chiudere e cancellare la partita?')) { await remove(ref(db, `games/${S.code}`)); leave(); } break;
+      case 'newgame': await newGameSamePlayers(); break;
+      case 'endgame': if (confirm('Chiudere e cancellare la partita?')) { const c = S.code; if (TEST.on) exitTest(); else { await dbSet(`games/${c}`, null); leave(); } } break;
       case 'leave': leave(); break;
-      case 'pick': (S._sel ||= {})[k] = u; render(); break;
-      case 'wolfpick': await set(ref(db, P(`wolf/${S.meta.n}/${S.uid}`)), u); break;
-      case 'ack': await set(ref(db, P(`actions/${S.meta.n}/${S.uid}`)), 'ok'); setDone(k); render(); break;
+      case 'pick': S._sel[k] = u; render(); break;
+      case 'wolfpick': await dbSet(P(`wolf/${S.meta.n}/${S.uid}`), u); break;
+      case 'ack': await dbSet(P(`actions/${S.meta.n}/${S.uid}`), 'ok'); setDone(k); render(); break;
       case 'ack-local': setDone(k); render(); break;
       case 'send': {
-        const t = b.dataset.none ? 'none' : S._sel?.[k]; if (!t) return;
-        await set(ref(db, P(`actions/${S.meta.n}/${S.uid}`)), t);
-        if (b.dataset.done) setDone(k); else (S._sent ||= {})[k] = 1;
+        const t = b.dataset.none ? 'none' : S._sel[k]; if (!t) return;
+        await dbSet(P(`actions/${S.meta.n}/${S.uid}`), t);
+        if (b.dataset.done) setDone(k); else S._sent[k] = 1;
         render(); break;
       }
-      case 'vote': await set(ref(db, P(`votes/${S.meta.d}/${S.meta.round}/${S.uid}`)), u); break;
+      case 'vote': await dbSet(P(`votes/${S.meta.d}/${S.meta.round}/${S.uid}`), u); break;
+      /* area riservata */
+      case 'login': openLogin(); break;
+      case 'dologin': await doLogin(); break;
+      case 'admin': openAdmin(); break;
+      case 'home': renderHome(); break;
+      case 'logout': S.isAdmin = false; await signOut(auth); break;
+      case 'tab': S.adminTab = b.dataset.t; S.gamesList = null; openAdmin(); break;
+      case 'reload': S.gamesList = null; renderAdmin(); await loadGames(); break;
+      case 'delgame': if (confirm(`Cancellare la partita ${b.dataset.c}?`)) { await fset(R(`games/${b.dataset.c}`), null); await loadGames(); } break;
+      case 'delold': {
+        const old = Object.entries(S.gamesList||{}).filter(([c,g]) => c !== '_err' && Date.now() - (g.meta?.createdAt||0) > 12*3600000);
+        if (!old.length) { alert('Nessuna partita più vecchia di 12 ore.'); break; }
+        if (!confirm(`Cancellare ${old.length} partite?`)) break;
+        const upd = {}; old.forEach(([c]) => upd[`games/${c}`] = null);
+        await fupdate(fref(rdb), upd); await loadGames(); break;
+      }
+      case 'copydoc': await navigator.clipboard?.writeText(document.getElementById('ai-doc').textContent.trim()); b.textContent = 'Copiato'; break;
+      /* test */
+      case 'test': startTest(document.getElementById('tcount').value); break;
+      case 'exittest': exitTest(); break;
+      case 'addfake': await addFake(); break;
+      case 'rnd': await testRandom(); break;
     }
   } catch(err){ alert('Errore: ' + err.message); }
 });
 document.addEventListener('change', e => {
-  const el = e.target; const key = el.dataset?.set; if (!key || !S.setup) return;
+  const el = e.target;
+  if (el.id === 'testview') { switchView(el.value); return; }
+  const key = el.dataset?.set; if (!key || !S.setup) return;
   let v = el.type === 'checkbox' ? el.checked : el.value;
-  if (key === 'lupi' || key === 'notte') v = Math.max(key==='lupi'?1:5, Math.min(key==='lupi'?8:60, parseInt(v,10) || 1));
+  if (key === 'lupi') v = Math.max(1, Math.min(8, parseInt(v,10) || 1));
+  if (key === 'notte') v = Math.max(5, Math.min(60, parseInt(v,10) || 12));
   S.setup[key] = v; S.setup._manual = true; render();
 });
 /* tieni premuto */
-const holdOn = e => { const h = e.target.closest('.hold'); if (h) { h.classList.add('on'); if (e.type==='pointerdown') e.preventDefault(); } };
+const holdOn = e => { const h = e.target.closest?.('.hold'); if (h) { h.classList.add('on'); if (e.type==='pointerdown') e.preventDefault(); } };
 const holdOff = () => document.querySelectorAll('.hold.on').forEach(h => h.classList.remove('on'));
 document.addEventListener('pointerdown', holdOn);
-['pointerup','pointercancel','pointerleave','blur'].forEach(t => document.addEventListener(t, holdOff));
+['pointerup','pointercancel','blur'].forEach(t => document.addEventListener(t, holdOff));
 document.addEventListener('keydown', e => { if ((e.key===' '||e.key==='Enter') && e.target.classList?.contains('hold')) { e.preventDefault(); e.target.classList.add('on'); } });
 document.addEventListener('keyup', holdOff);
-document.addEventListener('contextmenu', e => { if (e.target.closest('.hold')) e.preventDefault(); });
+document.addEventListener('contextmenu', e => { if (e.target.closest?.('.hold')) e.preventDefault(); });
 
 /* conto alla rovescia del narratore */
 setInterval(() => {
-  const cd = document.getElementById('cd'); if (!cd) return;
-  const m = S.meta; const left = Math.max(0, Math.ceil(((m.settings.notte||12)*1000 - (Date.now()-m.stepAt))/1000));
+  const cd = document.getElementById('cd'); const m = S.meta; if (!cd || !m?.settings) return;
+  const left = Math.max(0, Math.ceil(((m.settings.notte||12)*1000 - (Date.now()-m.stepAt))/1000));
   cd.textContent = left; if (left === 0 && cd.dataset.left !== '0') render();
 }, 500);
 
-/* ---------- GLOSSARIO E TASTO INDIETRO ---------- */
-let modalOpen = 0;
+/* ---------- FINESTRE E TASTO INDIETRO ---------- */
 function showModal(html){
-  history.pushState({modal:++modalOpen}, '');
-  const root = document.getElementById('modal-root');
-  const d = document.createElement('div'); d.className = 'modal'; d.innerHTML = `<div class="inner">${html}<button class="ghost" data-act="closemodal" type="button">Chiudi</button></div>`;
-  root.appendChild(d);
+  history.pushState({modal:true}, '');
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="inner">${html}<button class="ghost" data-act="closemodal" type="button">Chiudi</button></div>`;
+  document.getElementById('modal-root').appendChild(d);
 }
 window.addEventListener('popstate', () => {
   const root = document.getElementById('modal-root');
-  if (root.lastChild) { root.removeChild(root.lastChild); modalOpen = Math.max(0, modalOpen-1); }
+  if (root.lastChild) root.removeChild(root.lastChild);
 });
 function openGlossary(){
   showModal(`<h1>Glossario</h1><div class="sub">I ruoli del villaggio</div>
@@ -728,6 +1007,7 @@ function openRole(r){
   showModal(`<div class="card center">${svg(r,'role-ico')}<div class="role-name">${x.name}</div><div class="muted small">${x.team} · ${x.when}</div>
     <p>${x.desc}</p><p class="small muted"><i>${x.tip}</i></p></div>`);
 }
+
 </script>
 </body>
 </html>
