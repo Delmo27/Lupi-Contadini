@@ -15,16 +15,17 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #app{max-width:560px;margin:0 auto;padding:16px 16px 90px}
 h1{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.12em;color:var(--gold2);text-align:center;margin:18px 0 4px;font-size:27px;text-shadow:0 0 18px rgba(205,182,255,.25)}
 h2{font-family:Cinzel,Georgia,serif;font-weight:400;color:var(--gold2);font-size:17px;margin:14px 0 10px;letter-spacing:.08em}
+h3{font-family:Cinzel,Georgia,serif;font-weight:400;color:var(--lilac);font-size:14px;margin:14px 0 4px;letter-spacing:.06em}
 .sub{color:var(--muted);text-align:center;font-style:italic;margin-bottom:20px}
 .card{background:linear-gradient(180deg,rgba(40,28,66,.85),rgba(24,17,42,.92));border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(205,182,255,.06)}
 .muted{color:var(--muted)} .small{font-size:15px} .center{text-align:center}
 button,.btn{font-family:Cinzel,Georgia,serif;font-size:14px;letter-spacing:.06em;border-radius:12px;border:1px solid var(--violet);background:rgba(139,108,201,.08);color:var(--lilac);padding:13px 16px;width:100%;margin:6px 0;cursor:pointer;transition:background .15s}
 button.primary{background:linear-gradient(180deg,#e6c684,#c79f55);border-color:#e6c684;color:#1d1405;font-weight:600}
 button:disabled{opacity:.35;cursor:default}
-button.ghost{border-color:var(--line);color:var(--muted)}
+button.ghost{border-color:var(--line);color:var(--muted);background:transparent}
 button.mini{width:auto;padding:6px 10px;font-size:12px;margin:0}
 input,select{font-family:inherit;font-size:18px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);margin:6px 0}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 label{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .row{display:flex;gap:8px;align-items:center} .row>*{flex:1}
 .list{list-style:none;padding:0;margin:0}
@@ -35,7 +36,7 @@ label{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .chip{display:inline-block;font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:0;font-size:13px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);margin-left:4px}
 .dead{opacity:.45;text-decoration:line-through}
 .code{font-family:Cinzel,Georgia,serif;font-size:40px;letter-spacing:.3em;color:var(--gold2);text-align:center}
-.qr{background:#ebe4d6;border-radius:12px;padding:10px;width:220px;margin:10px auto}
+.qr{background:#ece5f5;border-radius:12px;padding:10px;width:220px;margin:10px auto}
 .qr svg{width:100%;height:auto;display:block}
 .sleep{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted)}
 .sleep .moon{width:90px;height:90px;color:#4b3b6e;margin-bottom:18px}
@@ -43,7 +44,6 @@ label{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .hold .secret{display:none}
 .hold.on .cover{display:none}
 .hold.on .secret{display:block;color:var(--text)}
-.role-ico{width:84px;height:84px;color:var(--gold);margin:0 auto 6px;display:block}
 .art{display:block;width:100%;height:auto}
 .artbox{width:min(220px,70%);margin:0 auto 10px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
 .artbox.sm{width:110px;margin-bottom:8px}
@@ -51,28 +51,38 @@ label{display:block;color:var(--muted);font-size:15px;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .gcard{background:none;border:none;padding:0;text-align:center;cursor:pointer;color:var(--text);margin:0;font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:0;font-size:17px}
 .gcard .art{margin-bottom:6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
-
 .bal{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .script{border-left:3px solid var(--violet);background:rgba(139,108,201,.08);border-radius:0 10px 10px 0;padding:10px 14px;font-style:italic;color:var(--gold2);font-size:20px;margin:10px 0}
 .topbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
-.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;border-radius:30px;background:#221839;box-shadow:0 6px 18px rgba(0,0,0,.5);padding:10px 16px;font-size:14px;z-index:5}
-.modal{position:fixed;inset:0;background:rgba(12,8,22,.96);z-index:20;overflow:auto;padding:16px}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;border-radius:30px;background:#221839;box-shadow:0 6px 18px rgba(0,0,0,.5);padding:10px 16px;font-size:13px;z-index:5}
+.modal{position:fixed;inset:0;background:radial-gradient(120% 60% at 50% 0%,#2a1b47 0%,#140e22 55%,#0e0a16 100%) #0e0a16;z-index:20;overflow:auto;padding:16px}
 .modal .inner{max-width:560px;margin:0 auto}
 .bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold))}
-.err{color:#d98b84;font-size:14px;min-height:18px}
+.err{color:#e09a93;font-size:15px;min-height:18px}
 .steps{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-.steps span{font-size:12px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
+.steps span{font-size:13px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
 .steps span.cur{border-color:var(--gold);color:var(--gold2);background:rgba(217,182,111,.1)}
 .steps span.done{opacity:.4}
-
-.chk{display:flex;align-items:center;gap:8px;color:var(--text);font-size:15px;margin:10px 0}
+.chk{display:flex;align-items:center;gap:8px;color:var(--text);font-size:17px;margin:10px 0}
 .chk input{width:auto;margin:0}
 .link{color:var(--gold)}
-.testbar{position:sticky;top:0;z-index:6;background:#211a10;border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
-.testbar select{margin:0 0 6px;padding:8px;font-size:15px}
+.testbar{position:sticky;top:0;z-index:6;background:#241838;border:1px solid var(--gold);border-radius:12px;padding:8px;margin-bottom:10px}
+.testbar select{margin:0 0 6px;padding:8px;font-size:16px}
 .testbar .row{flex-wrap:wrap}
 .doc{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--card2);border-radius:10px;padding:10px;color:var(--text)}
-ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
+ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}.tabs button{flex:1;margin:0}
+.guide details{border-top:1px solid var(--line);padding:4px 0}
+.guide details:first-of-type{border-top:none}
+.guide summary{cursor:pointer;list-style:none;padding:10px 0;font-family:Cinzel,Georgia,serif;font-size:15px;letter-spacing:.05em;color:var(--gold2);display:flex;justify-content:space-between}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"+";color:var(--violet)}
+.guide details[open] summary::after{content:"–"}
+.guide p,.guide li{font-size:17px;line-height:1.4}
+.guide ul,.guide ol{padding-left:20px;margin:4px 0 8px}
+.guide li{margin:3px 0}
+.tag{display:inline-block;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.06em;padding:1px 7px;border-radius:8px;border:1px solid var(--violet);color:var(--lilac);margin-right:4px;vertical-align:1px}
+.tag.n{border-color:var(--gold);color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -80,6 +90,12 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 <div id="modal-root"></div>
 <div id="art-defs"></div>
 <script type="text/plain" id="release-notes">
+## Versione 6 (09/12/2026)
+- La pagina dei personaggi diventa "Regole e guida", con tre schede: Personaggi, Come si gioca, Guida all'app.
+- Come si gioca: obiettivo, squadre, svolgimento di notte e di giorno, condizioni di vittoria e regole del tavolo, più dettagliati.
+- Guida all'app: istruzioni passo passo per narratore e giocatori, cosa fa ogni ruolo sul telefono, votazione, fine partita, consigli al tavolo e soluzioni ai problemi più comuni.
+- Dalla home: pulsanti "I personaggi" e "Guida all'app"; durante la partita il pulsante in basso apre "Regole".
+
 ## Versione 5 (09/12/2026)
 - Nuova grafica: palette viola notte con accenti oro, nuovi caratteri, schede e pulsanti ridisegnati.
 - Illustrazioni a carta per ogni personaggio, usate nella scoperta del ruolo, nella pagina dei personaggi e a fine partita; dorso della carta sulle informazioni da tenere premute.
@@ -96,13 +112,12 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 ## Versione 3 (09/12/2026)
 - Corretta la condizione di vittoria dei lupi: vincono solo se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi. A parità (es. 3 contro 3) la partita continua.
 - Area di test: di notte la barra in alto indica quale ruolo è chiamato e chi lo ha, con collegamento diretto alla sua vista.
-- Glossario aggiornato con le nuove condizioni di vittoria.
 
 ## Versione 2 (09/12/2026)
 - Ruoli fissi: la Guardia del corpo sostituisce la scelta Dottore/Guardia, gli Innamorati sostituiscono la scelta Massoni/Innamorati.
 - Nuova area riservata con accesso email, visibile solo all'amministratore: area di test, partite attive, note di rilascio, documento per l'assistente.
-- Narratore, giocatori, ruoli e glossario restano anonimi e utilizzabili da tutti, senza registrazione.
-- Area di test: partita simulata sul solo dispositivo, senza Firebase, con giocatori finti aggiungibili o rimovibili, cambio vista tra narratore e ogni giocatore, azioni casuali per la notte e voti casuali per il giorno.
+- Narratore, giocatori, ruoli e personaggi restano anonimi e utilizzabili da tutti, senza registrazione.
+- Area di test: partita simulata sul solo dispositivo, senza Firebase, con giocatori finti, cambio vista tra narratore e giocatori, azioni e voti casuali.
 - Partite attive: elenco delle partite su Firebase con cancellazione singola o delle partite più vecchie di 12 ore.
 - Correzione: in una nuova partita con lo stesso codice, le azioni notturne non risultano più già svolte dalla partita precedente.
 
@@ -117,35 +132,35 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 - Innamorati: due contadini semplici, se ne muore uno muore anche l'altro.
 - Figlio dei lupi: se sbranato diventa lupo e lo scopre in segreto.
 - Giorno: voto palese visibile a tutti, ballottaggio ripetibile, rogo confermato dal narratore.
-- Ruoli dei morti nascosti fino alla fine; glossario dei ruoli; tasto indietro che chiude solo la finestra aperta.
+- Ruoli dei morti nascosti fino alla fine; tasto indietro che chiude solo la finestra aperta.
 </script>
 <script type="text/plain" id="ai-doc">
 DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
-Versione app: 5
+Versione app: 6
 
 1. COS'È
-Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
+Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore (che non gioca) crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
 
 2. VINCOLI
 - Budget zero, solo strumenti gratuiti, account personali (non di lavoro).
 - Un unico file index.html (HTML, CSS, JavaScript vanilla), pubblicato su GitHub Pages.
 - Backend: Firebase Realtime Database (europe-west1) + Firebase Authentication.
 - Stile scuro ed elegante: palette viola notte con accenti oro e lilla, font Cinzel (titoli e pulsanti) e Cormorant Garamond (testo) da Google Fonts, illustrazioni dei personaggi in SVG in stile carta dei tarocchi (oggetto ART), nessun suono né vibrazione.
-- A ogni aggiornamento: incrementare APP_VERSION, aggiornare le note di rilascio (blocco release-notes) e questo documento (blocco ai-doc) se cambia qualcosa, fornire lo zip con index.html, database.rules.json, RELEASE_NOTES.md, DOCUMENTO_ASSISTENTE.md, ISTRUZIONI.md.
+- A ogni aggiornamento: incrementare APP_VERSION, aggiornare le note di rilascio (blocco release-notes), questo documento (blocco ai-doc) e la Guida all'app se cambia il comportamento; fornire lo zip con index.html, database.rules.json, RELEASE_NOTES.md, DOCUMENTO_ASSISTENTE.md, ISTRUZIONI.md.
 - Mantenere struttura, dati e comportamenti già approvati; modificare solo quanto richiesto.
 
 3. ACCESSI
 - Tutti gli utenti entrano in automatico con accesso anonimo Firebase.
-- L'amministratore (proprietario) accede da "Area riservata" con email e password (utente creato nella console Firebase). Il primo account email che accede si registra come amministratore in /admin/uid; non è modificabile dall'app.
+- L'amministratore accede da "Area riservata" con email e password (utente creato nella console Firebase). Il primo account email che accede si registra come amministratore in /admin/uid.
 - Solo l'amministratore vede: Area di test, Partite attive, Note di rilascio, Documento per l'assistente.
 
 4. STRUTTURA DATI (Realtime Database)
 /admin/uid                      UID dell'amministratore
 /games/{CODE}/master            UID del narratore
-/games/{CODE}/meta              fase (lobby, reveal, night, dawn, day, sunset, end), n notte, d giorno, round, steps, step, stepAt, alive {uid:bool}, settings, gid (id della partita), lastDeaths, dayDeaths, candidates, winner, reveal
+/games/{CODE}/meta              fase (lobby, reveal, night, dawn, day, sunset, end), n notte, d giorno, round, steps, step, stepAt, alive {uid:bool}, settings, gid, lastDeaths, dayDeaths, candidates, winner, reveal, history
 /games/{CODE}/players/{uid}     {name, at}
 /games/{CODE}/roles/{uid}       ruolo (leggibile solo dal giocatore e dal narratore)
-/games/{CODE}/private/{uid}     team (compagni), res (risposte Veggente/Becchino), msg (es. trasformazione Figlio dei lupi), blocked (ultimo protetto)
+/games/{CODE}/private/{uid}     team (compagni), res (risposte Veggente/Becchino), msg (trasformazione Figlio dei lupi), blocked (ultimo protetto)
 /games/{CODE}/actions/{n}/{uid} azione notturna
 /games/{CODE}/wolf/{n}/{uid}    scelta di ogni lupo (leggibile da lupi e narratore)
 /games/{CODE}/votes/{d}/{round}/{uid} voto palese
@@ -164,14 +179,20 @@ Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, ch
 - Ordine notte: 1a notte Innamorati, Lupi, Veggente, Guardia; dalla 2a Lupi, Veggente, Becchino, Guardia. Ruoli morti chiamati comunque con attesa fittizia.
 - Alba: protezione, attacco lupi, trasformazione Figlio dei lupi, morte dell'innamorato.
 - Giorno: voto palese visibile a tutti, ballottaggio tra i pari ripetibile finché c'è accordo, il narratore conferma il rogo.
-- Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi. Vincono i lupi se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi (anche a parità, es. 2 contro 2 o 3 contro 3, la partita continua). Il Figlio dei lupi conta come villaggio finché non viene morso. Controllo all'alba e dopo ogni rogo.
+- Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi. Vincono i lupi se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi (a parità la partita continua). Il Figlio dei lupi conta come villaggio finché non viene morso. Controllo all'alba e dopo ogni rogo.
 
-6. AREA DI TEST
+6. SCHERMATE
+- Home: entra in partita, crea partita, I personaggi, Guida all'app, link Area riservata.
+- Regole e guida (finestra con tre schede): Personaggi (carte illustrate, tocco per il dettaglio), Come si gioca (regole sintetiche), Guida all'app (istruzioni dettagliate a sezioni espandibili).
+- Narratore: sala d'attesa con QR e composizione ruoli, testo da leggere per ogni fase, diario della notte, votazione, storico, vista segreta dei ruoli.
+- Giocatore: ruolo da tenere premuto, azione notturna solo quando chiamato, "Il tuo ruolo" di giorno, voto, schermata da spettatore da morto.
+
+7. AREA DI TEST
 Partita simulata in memoria sul solo dispositivo (database finto con la stessa interfaccia di Firebase), giocatori finti, menu per cambiare vista tra narratore e giocatori, indicazione del ruolo chiamato di notte con collegamento diretto alla sua vista, pulsanti per azioni notturne e voti casuali.
 
-7. COMANDI UTILI PER L'ASSISTENTE
+8. COMANDI UTILI PER L'ASSISTENTE
 - "Allego index.html versione X. Modifica [cosa], lascia struttura e dati come sono, aggiorna note di rilascio e documento per l'assistente, forniscimi direttamente lo zip."
-- "Aggiungi il ruolo [nome] con queste regole: [regole]. Indica in quale momento della notte agisce e aggiorna la pagina dei personaggi (testo e illustrazione), proposta ruoli e regole Firebase se servono."
+- "Aggiungi il ruolo [nome] con queste regole: [regole]. Indica in quale momento della notte agisce e aggiorna la pagina dei personaggi (testo e illustrazione), la guida, la proposta ruoli e le regole Firebase se servono."
 - "Nell'area di test ho trovato questo problema: [passi per riprodurlo]. Correggi senza cambiare il resto."
 - "Elenca le differenze tra la versione X e la versione Y."
 - "Controlla che le regole Firebase non permettano a un giocatore di leggere il ruolo degli altri."
@@ -183,7 +204,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "5";
+const APP_VERSION = "6";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -340,20 +361,10 @@ const ART_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidde
   <radialGradient id="lc-orb-glow"><stop offset="0" stop-color="#b89aff" stop-opacity=".6"/><stop offset="1" stop-color="#b89aff" stop-opacity="0"/></radialGradient>
 </defs></svg>`;
 
-/* ---------- RUOLI ---------- */
-const ICON = {
-  lupo:'<path d="M14 10 L24 24 L40 24 L50 10 L52 34 L44 48 L32 56 L20 48 L12 34 Z"/><circle cx="25" cy="34" r="2.5" fill="currentColor"/><circle cx="39" cy="34" r="2.5" fill="currentColor"/><path d="M28 46 L32 50 L36 46"/>',
-  veggente:'<path d="M6 32 Q32 8 58 32 Q32 56 6 32Z"/><circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="3" fill="currentColor"/>',
-  guardia:'<path d="M32 6 L54 14 V30 Q54 48 32 58 Q10 48 10 30 V14 Z"/><path d="M32 18 V46 M20 30 H44"/>',
-  becchino:'<path d="M32 6 V40"/><path d="M24 6 H40"/><path d="M22 40 H42 L40 52 Q32 60 24 52 Z"/>',
-  innamorato:'<path d="M32 54 L10 32 Q2 20 14 12 Q26 6 32 18 Q38 6 50 12 Q62 20 54 32 Z"/>',
-  figlio:'<path d="M40 8 A24 24 0 1 0 54 44 A18 18 0 1 1 40 8 Z"/><circle cx="27" cy="34" r="2" fill="currentColor"/><circle cx="35" cy="34" r="2" fill="currentColor"/>',
-  contadino:'<path d="M32 26 V58"/><path d="M20 8 V20 Q20 26 32 26 Q44 26 44 20 V8"/><path d="M32 8 V26"/>',
-  luna:'<path d="M40 8 A24 24 0 1 0 54 44 A18 18 0 1 1 40 8 Z"/>'
-};
-const svg = (k, cls='') => `<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k] || ICON.contadino}</svg>`;
-
 document.getElementById('art-defs').innerHTML = ART_DEFS;
+
+/* ---------- RUOLI ---------- */
+const MOON_ICON = '<svg class="moon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M40 8 A24 24 0 1 0 54 44 A18 18 0 1 1 40 8 Z"/></svg>';
 const ROLES = {
   lupo:{name:'Lupo',team:'Lupi',when:'Ogni notte',desc:'Di giorno si finge contadino. Di notte, d\'accordo con gli altri lupi, sceglie chi sbranare.',tip:'Votate in modo coerente di giorno e non difendetevi troppo tra lupi.'},
   veggente:{name:'Veggente',team:'Villaggio',when:'Ogni notte',desc:'Indica un giocatore e scopre se è un lupo oppure no.',tip:'Rivelarsi troppo presto attira i lupi.'},
@@ -376,6 +387,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const P = p => `games/${S.code}/${p}`;
 const G = () => ({ meta:S.meta, roles:S.roles, actions:S.actions, wolf:S.wolf, players:S.players, private:S.private });
 const nameOf = uid => esc(S.players?.[uid]?.name || '?');
+const PN = uid => S.players?.[uid]?.name || '?';
 const alive = uid => !!S.meta?.alive?.[uid];
 const playerIds = () => Object.keys(S.players || {}).sort((a,b)=>(S.players[a].at||0)-(S.players[b].at||0));
 const aliveIds = () => playerIds().filter(alive);
@@ -439,7 +451,7 @@ function renderHome(prefill=''){
       <p class="muted small">Crea la partita, mostra il QR code al tavolo e guida il gioco dal tuo telefono.</p>
       <button data-act="create" type="button">Crea una nuova partita</button>
     </div>
-    <button class="ghost" data-act="glossary" type="button">I personaggi</button>
+    <div class="row"><button class="ghost" data-act="glossary" type="button">I personaggi</button><button class="ghost" data-act="guide" type="button">Guida all'app</button></div>
     <p class="center muted small">Versione ${APP_VERSION} · <a href="#" data-act="${S.isAdmin?'admin':'login'}" class="link">Area riservata</a></p>`;
 }
 
@@ -559,7 +571,7 @@ async function startGame(){
   const settings = { lupi:st.lupi, veggente:st.veggente, guardia:st.guardia, becchino:st.becchino, innamorati:st.innamorati, figlio:st.figlio, notte:st.notte };
   await dbUpdate({
     [P('roles')]:Rl, [P('private')]:priv, [P('secret')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null,
-    [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal',
+    [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal', [P('meta/history')]:null,
     [P('meta/gid')]:Date.now().toString(36) + Math.random().toString(36).slice(2,6)
   });
 }
@@ -622,8 +634,7 @@ function masterAuto(){
 }
 function testAuto(){
   const g = mGet('games/TEST'); const o = computeAnswers(g);
-  const keys = Object.keys(o); if (!keys.length) return;
-  keys.forEach(k => mSet('games/TEST/' + k, o[k]));
+  Object.keys(o).forEach(k => mSet('games/TEST/' + k, o[k]));
 }
 function killChain(ids, aliveMap, roles){
   const dead = new Set(ids);
@@ -640,13 +651,11 @@ function winner(aliveMap, roles){
   if (w > o || (w === 1 && o <= 2)) return 'lupi';
   return null;
 }
-const PN = uid => S.players?.[uid]?.name || '?';
 function nightLines(n){
   const acts = S.actions?.[n] || {}, w = S.wolf?.[n] || {}, out = [];
   const lovers = Object.keys(S.roles).filter(u => S.roles[u]==='innamorato');
   if (n === 1 && lovers.length) out.push(`Innamorati: ${lovers.map(PN).join(' e ')}${lovers.every(u=>acts[u])?' si sono riconosciuti':''}.`);
-  const wv = Object.values(w);
-  if (wv.length) { const ag = wolfAgreement(); out.push(ag ? `Lupi: scelgono di sbranare ${PN(ag)}.` : `Lupi: non ancora concordi (${Object.entries(w).map(([a,b])=>PN(a)+' → '+PN(b)).join(', ')}).`); }
+  if (Object.keys(w).length) { const ag = wolfAgreement(); out.push(ag ? `Lupi: scelgono di sbranare ${PN(ag)}.` : `Lupi: non ancora concordi (${Object.entries(w).map(([a,b])=>PN(a)+' → '+PN(b)).join(', ')}).`); }
   Object.entries(acts).forEach(([u,t]) => {
     const r = S.roles[u];
     if (r === 'veggente') out.push(`Veggente (${PN(u)}): indaga ${PN(t)}, che ${S.roles[t]==='lupo'?'È UN LUPO':'non è un lupo'}.`);
@@ -658,10 +667,7 @@ function nightLines(n){
 function diaryCard(title, lines){
   return `<div class="card"><h2>${title}</h2>${lines.length ? `<ul class="notes">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>` : '<p class="small muted">Nessuna azione ancora.</p>'}</div>`;
 }
-function logPayload(extra){
-  const log = [...(S.secret?.log || []), ...extra];
-  return { [P('secret/log')]:log, _log:log };
-}
+const withLog = extra => [...(S.secret?.log || []), ...extra];
 async function resolveNight(){
   const m = S.meta, n = m.n, acts = S.actions?.[n] || {};
   const target = wolfAgreement();
@@ -674,22 +680,20 @@ async function resolveNight(){
       roles[target] = 'lupo';
       upd[P(`roles/${target}`)] = 'lupo';
       upd[P(`private/${target}/msg`)] = { n, text:'I lupi ti hanno morso: da questa notte sei un Lupo e cacci con loro.' };
-      note = `Esito: ${S.players[target].name} era il Figlio dei lupi: non muore e da ora è un lupo. Nessun morto.`;
+      note = `Esito: ${PN(target)} era il Figlio dei lupi: non muore e da ora è un lupo. Nessun morto.`;
       const wolves = Object.keys(roles).filter(u => roles[u]==='lupo');
-      wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(x=>S.players[x].name));
+      wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(PN));
     } else deaths = killChain([target], aliveMap, roles);
-  } else if (target && target === prot) note = `Esito: i lupi hanno attaccato ${S.players[target].name}, ma la Guardia ha impedito la morte. Nessun morto.`;
+  } else if (target && target === prot) note = `Esito: i lupi hanno attaccato ${PN(target)}, ma la Guardia ha impedito la morte. Nessun morto.`;
+  if (protUid) upd[P(`private/${protUid}/blocked`)] = prot || null;
   const lines = nightLines(n);
   lines.push(note || (deaths.length ? `Esito: muore ${deaths.map(PN).join(' e ')}.` : 'Esito: nessun morto.'));
-  if (note && deaths.length) lines.push(`Esito: muore ${deaths.map(PN).join(' e ')}.`);
-  const lp = logPayload([{ t:`Notte ${n}`, lines }]);
-  upd[P('secret/log')] = lp._log;
-  if (protUid) upd[P(`private/${protUid}/blocked`)] = prot || null;
+  const log = withLog([{ t:`Notte ${n}`, lines }]);
+  upd[P('secret/log')] = log;
   upd[P('meta/alive')] = aliveMap;
   upd[P('meta/lastDeaths')] = deaths.length ? deaths : null;
-  upd[P('secret/notes')] = note || null;
   const win = winner(aliveMap, roles);
-  if (win) Object.assign(upd, endPayload(win, roles, lp._log));
+  if (win) Object.assign(upd, endPayload(win, roles, log));
   else upd[P('meta/phase')] = 'dawn';
   await dbUpdate(upd);
 }
@@ -715,12 +719,12 @@ async function burn(uid){
   const deaths = killChain([uid], aliveMap, S.roles);
   const upd = { [P('meta/alive')]:aliveMap, [P('meta/dayDeaths')]:deaths };
   const t = tally();
-  const lp = logPayload([{ t:`Giorno ${S.meta.d}`, lines:[
+  const log = withLog([{ t:`Giorno ${S.meta.d}`, lines:[
     ...Object.entries(t.c).filter(([u,v])=>v.length).map(([u,v]) => `${PN(u)}: ${v.length} ${v.length===1?'voto':'voti'} (${v.map(PN).join(', ')})`),
     `Al rogo: ${deaths.map(x => PN(x) + ' (' + ROLES[S.roles[x]]?.name + ')').join(' e ')}.` ] }]);
-  upd[P('secret/log')] = lp._log;
+  upd[P('secret/log')] = log;
   const win = winner(aliveMap, S.roles);
-  if (win) Object.assign(upd, endPayload(win, S.roles, lp._log));
+  if (win) Object.assign(upd, endPayload(win, S.roles, log));
   else upd[P('meta/phase')] = 'sunset';
   await dbUpdate(upd);
 }
@@ -756,16 +760,12 @@ function exitTest(){
   S.uid = S.realUid; S._sel = {}; S._sent = {};
   openAdmin();
 }
-function switchView(uid){
-  S.uid = uid;
-  enterGame('TEST', uid === 'T-M');
-}
+function switchView(uid){ S.uid = uid; enterGame('TEST', uid === 'T-M'); }
 async function addFake(){
   const pl = mGet('games/TEST/players') || {};
   const used = new Set(Object.values(pl).map(p => p.name));
   const name = FAKE_NAMES.find(n => !used.has(n)) || ('Ospite ' + (Object.keys(pl).length+1));
-  const id = 'T-' + Date.now().toString(36);
-  await dbSet(`games/TEST/players/${id}`, { name, at:Date.now() });
+  await dbSet(`games/TEST/players/T-${Date.now().toString(36)}`, { name, at:Date.now() });
 }
 async function testRandom(){
   const g = mGet('games/TEST'); if (!g) return;
@@ -786,14 +786,14 @@ async function testRandom(){
     });
     h.forEach(u => TEST.done[`${m.gid}_${u}_${n}_${step}`] = 1);
   } else if (m.phase === 'day') {
-    al.forEach(u => { const c = (m.candidates||[]).filter(x => x !== u); const t = rnd(c); if (t) o[`games/TEST/votes/${m.d}/${m.round}/${u}`] = t; });
+    al.forEach(u => { const t = rnd((m.candidates||[]).filter(x => x !== u)); if (t) o[`games/TEST/votes/${m.d}/${m.round}/${u}`] = t; });
   } else return;
   await dbUpdate(o);
 }
 function testBar(){
   const ids = playerIds(), m = S.meta;
   const opts = [`<option value="T-M" ${S.uid==='T-M'?'selected':''}>Narratore</option>`].concat(ids.map(u => {
-    const r = S.isMaster ? S.roles?.[u] : (mGet(`games/TEST/roles/${u}`));
+    const r = mGet(`games/TEST/roles/${u}`);
     return `<option value="${u}" ${S.uid===u?'selected':''}>${nameOf(u)}${r?' · '+ROLES[r]?.name:''}${m?.alive && !alive(u)?' †':''}</option>`;
   }));
   const canRnd = m && (m.phase === 'night' || m.phase === 'day');
@@ -883,7 +883,7 @@ function render(){
   app().innerHTML = `${TEST.on ? testBar() : ''}
     <div class="topbar"><span>Partita <b style="color:var(--gold2)">${S.code}</b>${S.isMaster?' · Narratore':''}</span><span>${phaseLabel(m)}</span></div>
     ${html}
-    <button class="fab" data-act="glossary" type="button">Personaggi</button>`;
+    <button class="fab" data-act="glossary" type="button">Regole</button>`;
 }
 function phaseLabel(m){
   return {lobby:'Sala d\'attesa',reveal:'Ruoli',night:`Notte ${m.n}`,dawn:`Alba ${m.n}`,day:`Giorno ${m.d}${m.round>1?' · ballottaggio':''}`,sunset:'Tramonto',end:'Fine'}[m.phase] || '';
@@ -925,21 +925,21 @@ function renderMaster(m){
       <button class="ghost" data-act="endgame" type="button">Chiudi partita</button>`;
   }
   if (m.phase === 'reveal') return `
-      <div class="card"><div class="script">Guardate il vostro ruolo tenendo premuto lo schermo. Nessuno lo mostri agli altri.</div>
+      <div class="card"><div class="script">"Guardate il vostro ruolo tenendo premuto lo schermo. Nessuno lo mostri agli altri."</div>
       <p class="small muted">Ricorda al tavolo: telefono verso di sé, luminosità bassa, nessuno sbircia.</p>
       <button class="primary" data-act="night1" type="button">Il villaggio si addormenta: inizia la notte 1</button></div>${secretPanel()}`;
   if (m.phase === 'night') return masterNight(m);
   if (m.phase === 'dawn') {
     const d = deathText(m.lastDeaths);
     return `<div class="card"><h2>Alba</h2>
-      <div class="script">Il villaggio si sveglia. ${d ? `Stanotte è morto: ${d}.` : 'Stanotte non è morto nessuno.'}</div>
+      <div class="script">"Il villaggio si sveglia. ${d ? `Stanotte è morto: ${d}.` : 'Stanotte non è morto nessuno.'}"</div>
       <button class="primary" data-act="openvote" type="button">Apri la votazione</button></div>
       ${diaryCard(`Cosa è successo nella notte ${m.n} (solo per te)`, (S.secret?.log||[]).filter(x=>x.t===`Notte ${m.n}`).flatMap(x=>x.lines))}${secretPanel()}`;
   }
   if (m.phase === 'day') return masterDay(m);
   if (m.phase === 'sunset') return `<div class="card"><h2>Tramonto</h2>
-      <div class="script">${deathText(m.dayDeaths)} ${m.dayDeaths?.length>1?'sono stati mandati':'è stato mandato'} al rogo.</div>
-      <button class="primary" data-act="nextnight" type="button">Il villaggio si addormenta: notte ${m.n+1}</button></div>${secretPanel()}`;
+      <div class="script">"${deathText(m.dayDeaths)} ${m.dayDeaths?.length>1?'sono stati mandati':'è stato mandato'} al rogo."</div>
+      <button class="primary" data-act="nextnight" type="button">Il villaggio si addormenta: notte ${m.n+1}</button></div>${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
   if (m.phase === 'end') return endScreen(m) + `<button class="primary" data-act="newgame" type="button">Nuova partita con gli stessi giocatori</button><button class="ghost" data-act="endgame" type="button">Chiudi partita</button>`;
   return '';
 }
@@ -1018,19 +1018,19 @@ function renderPlayer(m){
     ${TEST.on ? '' : '<button class="ghost" data-act="leave" type="button">Esci</button>'}`;
   if (m.phase === 'end') return endScreen(m) + (TEST.on ? '' : `<button data-act="leave" type="button">Esci</button>`);
   const r = S.myRole;
-  if (!alive(S.uid)) return `<div class="sleep">${svg('luna','moon')}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${m.phase==='day'?`<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`:''}`;
+  if (!alive(S.uid)) return `<div class="sleep">${MOON_ICON}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${m.phase==='day'?`<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`:''}`;
   if (m.phase === 'reveal') return `<h2 class="center">Il tuo ruolo</h2><div class="card">${holdBox('Tieni premuto per scoprire il tuo ruolo', roleCard(r))}</div><p class="center muted small">Telefono verso di te, luminosità bassa.</p>`;
   if (m.phase === 'night') {
     const step = myStep(), k = stepKey(step);
     if (!step || isDone(k)) return sleepScreen();
     return playerAction(m, step, k);
   }
-  if (m.phase === 'dawn') return `<div class="sleep">${svg('luna','moon')}<h2>Il villaggio si sveglia</h2><p>Ascolta il narratore.</p></div>${myRoleBox()}`;
+  if (m.phase === 'dawn') return `<div class="sleep">${MOON_ICON}<h2>Il villaggio si sveglia</h2><p>Ascolta il narratore.</p></div>${myRoleBox()}`;
   if (m.phase === 'day') return playerDay(m) + myRoleBox();
   if (m.phase === 'sunset') return `<div class="card center"><h2>Tramonto</h2><p>${deathText(m.dayDeaths)} ${m.dayDeaths?.length>1?'sono stati mandati':'è stato mandato'} al rogo.</p></div>${myRoleBox()}`;
   return '';
 }
-function sleepScreen(){ return `<div class="sleep">${svg('luna','moon')}<h2>Occhi chiusi</h2><p>Il villaggio dorme.</p></div>`; }
+function sleepScreen(){ return `<div class="sleep">${MOON_ICON}<h2>Occhi chiusi</h2><p>Il villaggio dorme.</p></div>`; }
 function myRoleBox(){
   const r = S.myRole, team = S.priv?.team || [];
   let extra = '';
@@ -1102,7 +1102,9 @@ document.addEventListener('click', async e => {
     switch(a){
       case 'create': await createGame(); break;
       case 'join': await joinGame(); break;
-      case 'glossary': openGlossary(); break;
+      case 'glossary': openGuide(S.view === 'game' ? 'regole' : 'personaggi'); break;
+      case 'guide': openGuide('app'); break;
+      case 'gtab': setGuideTab(b.dataset.t); break;
       case 'role': openRole(b.dataset.r); break;
       case 'closemodal': history.back(); break;
       case 'copylink': navigator.clipboard?.writeText(b.dataset.url); b.textContent='Copiato'; break;
@@ -1191,20 +1193,137 @@ window.addEventListener('popstate', () => {
   const root = document.getElementById('modal-root');
   if (root.lastChild) root.removeChild(root.lastChild);
 });
-function openGlossary(){
-  showModal(`<h1>I personaggi</h1><div class="sub">Chi abita il villaggio</div>
-    <div class="grid">${Object.keys(ROLES).map(r=>`<button class="gcard" data-act="role" data-r="${r}" type="button">${ART[r]()}<div>${ROLES[r].name}</div><div class="small muted">${ROLES[r].team}</div></button>`).join('')}</div>
-    <div class="card small"><h2>Come si gioca</h2>
-    <p><b>Notte.</b> Il narratore chiama i ruoli uno alla volta. Si attiva solo il telefono di chi viene chiamato; gli altri restano su "Occhi chiusi". I ruoli morti vengono chiamati comunque.</p>
-    <p><b>Giorno.</b> Il narratore annuncia i morti, si discute e si vota dal telefono. Il voto è palese. In caso di pareggio si va al ballottaggio finché il villaggio non trova un accordo.</p>
-    <p><b>Vittoria.</b> Vince il villaggio se muoiono tutti i lupi. Vincono i lupi quando sono più degli altri giocatori vivi, oppure quando restano 1 lupo e 2 (o meno) giocatori non lupi. Il Figlio dei lupi conta come villaggio finché non viene morso.</p>
-    <p><b>Al tavolo.</b> Telefono verso di sé, luminosità bassa, nessuno sbircia. I ruoli dei morti restano segreti fino alla fine.</p></div>`);
-}
 function openRole(r){
   const x = ROLES[r];
   showModal(`<div class="card center">${artOf(r)}<div class="role-name">${x.name}</div><div class="muted small">${x.team} · ${x.when}</div>
     <p>${x.desc}</p><p class="small muted"><i>${x.tip}</i></p></div>`);
 }
+
+/* ---------- REGOLE E GUIDA ---------- */
+const sec = (title, body, open=false) => `<details${open?' open':''}><summary>${title}</summary>${body}</details>`;
+const T = (t, n=false) => `<span class="tag${n?' n':''}">${t}</span>`;
+
+function guidePersonaggi(){
+  return `<p class="small muted center">Tocca una carta per leggere i dettagli.</p>
+    <div class="grid">${Object.keys(ROLES).map(r=>`<button class="gcard" data-act="role" data-r="${r}" type="button">${ART[r]()}<div>${ROLES[r].name}</div><div class="small muted">${ROLES[r].team}</div></button>`).join('')}</div>`;
+}
+
+function guideRegole(){
+  return `<div class="card guide">
+  ${sec('Obiettivo', `<p>Nel villaggio si nascondono dei lupi travestiti da contadini. Ogni notte sbranano qualcuno; ogni giorno il villaggio discute e manda al rogo chi ritiene colpevole.</p>
+    <ul><li><b>Il villaggio</b> vince se elimina tutti i lupi.</li><li><b>I lupi</b> vincono se riescono a prendere il sopravvento.</li></ul>`, true)}
+  ${sec('Le squadre', `<ul>
+    <li><b>Lupi:</b> si conoscono tra loro e di notte scelgono insieme la vittima.</li>
+    <li><b>Villaggio:</b> tutti gli altri. I contadini non hanno poteri; Veggente, Guardia del corpo, Becchino e Innamorati hanno abilità speciali.</li>
+    <li><b>Figlio dei lupi:</b> gioca per il villaggio finché non viene morso; da quel momento è un lupo a tutti gli effetti.</li></ul>
+    <p>Nessuno sa chi sono gli altri, tranne quello che il proprio ruolo gli rivela.</p>`)}
+  ${sec('Il narratore', `<p>Non gioca: guida la partita, legge i testi e tiene il ritmo. L'app gli mostra tutto quello che succede, ma lui non deve mai lasciar trapelare informazioni con le parole o con le espressioni.</p>`)}
+  ${sec('La notte', `<p>Tutti chiudono gli occhi. Il narratore sveglia un ruolo alla volta, sempre nello stesso ordine:</p>
+    <ol><li><b>Innamorati</b> (solo la prima notte): si riconoscono.</li>
+    <li><b>Lupi:</b> scelgono insieme chi sbranare.</li>
+    <li><b>Veggente:</b> scopre se un giocatore è un lupo.</li>
+    <li><b>Becchino</b> (dalla seconda notte): scopre il ruolo di un morto.</li>
+    <li><b>Guardia del corpo:</b> protegge un giocatore dall'attacco dei lupi.</li></ol>
+    <p>I ruoli già morti o non in gioco vengono chiamati comunque, così nessuno capisce chi è ancora vivo.</p>`)}
+  ${sec('Il giorno', `<ol><li>Il narratore annuncia chi è morto nella notte, senza rivelarne il ruolo.</li>
+    <li>Si discute liberamente: accuse, difese, bluff.</li>
+    <li>Si vota chi mandare al rogo. Il voto è palese: tutti vedono chi ha votato chi.</li>
+    <li>Se c'è un pareggio si va al ballottaggio solo tra i più votati, anche più volte, finché il villaggio non trova un accordo.</li>
+    <li>Il narratore annuncia chi va al rogo e cala di nuovo la notte.</li></ol>`)}
+  ${sec('Regole speciali', `<ul>
+    <li><b>Guardia del corpo:</b> non può proteggere sé stessa, né la stessa persona per due notti di fila. Se protegge la vittima dei lupi, quella notte non muore nessuno.</li>
+    <li><b>Innamorati:</b> sono due contadini semplici. Se uno muore, di notte o al rogo, muore subito anche l'altro.</li>
+    <li><b>Figlio dei lupi:</b> se i lupi lo scelgono come vittima non muore, ma diventa lupo. Quella notte non muore nessuno.</li>
+    <li><b>Ruoli dei morti:</b> restano segreti fino alla fine, a meno che il Becchino non li scopra.</li></ul>`)}
+  ${sec('Come si vince', `<ul><li><b>Vince il villaggio</b> quando non resta nessun lupo.</li>
+    <li><b>Vincono i lupi</b> quando sono più degli altri giocatori vivi, oppure quando resta un solo lupo con al massimo due giocatori non lupi.</li>
+    <li>A parità (per esempio 2 lupi e 2 contadini) la partita continua.</li></ul>
+    <p>L'app controlla la vittoria all'alba e dopo ogni rogo.</p>`)}
+  ${sec('Regole del tavolo', `<ul><li>Di notte occhi chiusi, se non si viene chiamati.</li>
+    <li>Chi è morto non parla e non fa gesti fino alla fine.</li>
+    <li>Non si mostra mai il proprio telefono agli altri.</li>
+    <li>Si può mentire sul proprio ruolo, ma non si può leggere lo schermo altrui.</li></ul>`)}
+  </div>`;
+}
+
+function guideApp(){
+  return `<div class="card guide">
+  <p class="small muted">${T('N',true)} indica il narratore, ${T('G')} i giocatori.</p>
+  ${sec('Cosa serve', `<ul><li>Un narratore che non gioca e almeno 5 giocatori, ciascuno con il proprio telefono.</li>
+    <li>Connessione internet per tutti per tutta la partita.</li>
+    <li>Il narratore deve tenere l'app aperta: le risposte di Veggente e Becchino vengono calcolate dal suo telefono.</li>
+    <li>Meglio non usare la navigazione in incognito: l'app non riconoscerebbe più il giocatore se la pagina si ricarica.</li></ul>`, true)}
+  ${sec('1. Creare la partita', `<p>${T('N',true)}</p><ol>
+    <li>Dalla home tocca <b>Crea una nuova partita</b>.</li>
+    <li>Compaiono il QR code, il codice di 4 lettere e il pulsante <b>Copia link</b> per mandarlo in chat.</li>
+    <li>Man mano che i giocatori entrano, li vedi nell'elenco. Con <b>Togli</b> rimuovi chi è entrato per sbaglio.</li>
+    <li>In <b>Ruoli in gioco</b> l'app propone lupi e ruoli speciali in base al numero di giocatori. Puoi cambiarli: il pallino verde, giallo o rosso indica se la partita è equilibrata.</li>
+    <li><b>Attesa per i ruoli morti o assenti</b>: quanti secondi aspettare quando chiami un ruolo che non c'è più, per non far capire niente al tavolo.</li>
+    <li>Quando ci sono tutti tocca <b>Distribuisci i ruoli</b>. Da quel momento nessuno può più entrare.</li></ol>`)}
+  ${sec('2. Entrare in partita', `<p>${T('G')}</p><ol>
+    <li>Inquadra il QR code con la fotocamera o apri il link: il codice è già compilato.</li>
+    <li>Scrivi il tuo nome e tocca <b>Entra</b>. Non serve registrarsi.</li>
+    <li>Resti nella sala d'attesa finché il narratore non distribuisce i ruoli.</li>
+    <li>Se il telefono si blocca o chiudi la pagina, riapri lo stesso link dallo stesso browser: rientri con il tuo ruolo.</li></ol>`)}
+  ${sec('3. Scoprire il ruolo', `<p>${T('G')}</p><ul>
+    <li>Compare il dorso di una carta: <b>tieni premuto</b> lo schermo per vedere il tuo ruolo. Quando sollevi il dito la carta si nasconde di nuovo.</li>
+    <li>Fai lo stesso ogni volta che vedi la scritta "Tieni premuto": è il modo in cui l'app mostra le informazioni segrete.</li></ul>
+    <p>${T('N',true)} Leggi il testo proposto e, quando tutti hanno visto, tocca <b>Il villaggio si addormenta</b>.</p>`)}
+  ${sec('4. La notte: il narratore', `<p>${T('N',true)}</p><ol>
+    <li>Per ogni passaggio l'app ti mostra il testo da leggere, per esempio <i>"Guardia del corpo, svegliati. Chi vuoi proteggere stanotte?"</i>.</li>
+    <li>Sotto vedi chi ha quel ruolo e cosa sta scegliendo, in tempo reale.</li>
+    <li><b>Avanti</b> si attiva quando il ruolo ha completato l'azione. Leggi la frase di chiusura ("torna a dormire") e passa al successivo.</li>
+    <li>Se il ruolo è morto o non è in gioco compare un conto alla rovescia: leggi comunque il testo e aspetta, come se stesse agendo.</li>
+    <li>Se un giocatore non risponde puoi usare <b>Salta questo passaggio</b>: la sua azione non conta.</li>
+    <li>Il riquadro <b>Diario della notte</b> mostra tutto: vittima dei lupi, chi indaga la Veggente e cosa scopre, chi protegge la Guardia, chi esamina il Becchino.</li>
+    <li>All'ultimo passaggio tocca <b>Fine notte: calcola l'alba</b>.</li></ol>`)}
+  ${sec('5. La notte: i giocatori', `<p>${T('G')} Il telefono mostra "Occhi chiusi" finché il narratore non chiama il tuo ruolo. Solo allora compare la tua azione:</p>
+    <ul><li><b>Innamorati:</b> tieni premuto per vedere il nome del tuo compagno, poi <b>Ho visto, torno a dormire</b>.</li>
+    <li><b>Lupi:</b> tocca il nome della vittima. Accanto ai nomi vedi cosa hanno scelto gli altri lupi; dovete indicare tutti lo stesso nome, quindi se serve cambia scelta. Poi <b>Torno a dormire</b>.</li>
+    <li><b>Veggente:</b> scegli un giocatore e tocca <b>Conferma</b>; tieni premuto per leggere se è un lupo, poi <b>Torno a dormire</b>.</li>
+    <li><b>Becchino</b> (dalla seconda notte): scegli un morto, <b>Conferma</b>, tieni premuto per leggerne il ruolo.</li>
+    <li><b>Guardia del corpo:</b> scegli chi proteggere e tocca <b>Conferma e torna a dormire</b>. Te stesso e chi hai protetto la notte prima non sono selezionabili.</li>
+    <li><b>Contadini:</b> non devono fare nulla, il telefono resta su "Occhi chiusi".</li></ul>
+    <p>Dopo l'azione il telefono torna su "Occhi chiusi": chiudi gli occhi.</p>`)}
+  ${sec('6. L\'alba', `<p>${T('N',true)} Leggi il testo con i morti della notte. Il riquadro <b>Cosa è successo</b> riassume solo per te l'esito, anche quando la Guardia ha salvato qualcuno o il Figlio dei lupi è stato trasformato.</p>
+    <p>${T('G')} Il riquadro <b>Il tuo ruolo</b> permette di rivedere la tua carta tenendo premuto. Lì trovi anche il tuo branco, se sei un lupo, o il nome del tuo innamorato. Se eri il Figlio dei lupi e sei stato morso, la carta mostra già il Lupo.</p>`)}
+  ${sec('7. Votazione e rogo', `<p>${T('N',true)}</p><ol><li>Dopo la discussione tocca <b>Apri la votazione</b>.</li>
+    <li>Vedi i voti arrivare e quanti hanno votato.</li>
+    <li>In caso di pareggio tocca <b>Ballottaggio tra i più votati</b>; si può ripetere finché c'è un solo nome in testa.</li>
+    <li>Tocca <b>Conferma il rogo</b>, leggi il testo del tramonto e avvia la notte successiva.</li></ol>
+    <p>${T('G')} Tocca il nome di chi vuoi mandare al rogo. Puoi cambiare voto finché il narratore non conferma. Sotto vedi in tempo reale chi ha votato chi.</p>`)}
+  ${sec('8. Se vieni eliminato', `<p>${T('G')} Il telefono passa alla schermata "Sei fuori dal gioco": puoi seguire le votazioni ma non vedi i ruoli degli altri. Non parlare e non fare gesti fino alla fine.</p>`)}
+  ${sec('9. Fine partita', `<ul><li>L'app annuncia chi ha vinto e mostra a tutti i ruoli di ogni giocatore.</li>
+    <li>Con <b>Com'è andata</b> si rivede ogni notte e ogni giorno: chi hanno attaccato i lupi, chi ha protetto la Guardia, come si è votato.</li>
+    <li>${T('N',true)} <b>Nuova partita con gli stessi giocatori</b> riporta tutti in sala d'attesa con lo stesso codice. <b>Chiudi partita</b> cancella la partita per tutti.</li></ul>`)}
+  ${sec('Consigli per il tavolo', `<ul><li>Luminosità al minimo e telefono inclinato verso di sé.</li>
+    <li>Telefono in mano anche di notte: chi lo prende solo quando è chiamato si fa scoprire.</li>
+    <li>L'app non usa suoni né vibrazioni: tieni comunque il telefono in modalità silenziosa per le notifiche.</li>
+    <li>Il narratore tenga lo stesso tono e lo stesso ritmo per ogni ruolo, anche per quelli morti.</li></ul>`)}
+  ${sec('Problemi comuni', `<ul>
+    <li><b>"La partita è già iniziata":</b> i ruoli sono già stati distribuiti. Il narratore può fare <b>Nuova partita con gli stessi giocatori</b> a fine partita, oppure creare una nuova partita.</li>
+    <li><b>Un giocatore non rientra:</b> deve riaprire il link dallo stesso telefono e dallo stesso browser. Se non funziona, il narratore lo elimina da <b>Gestione giocatori</b> nella Vista segreta: conta come morto.</li>
+    <li><b>La Veggente resta su "Attendi…":</b> il telefono del narratore deve avere l'app aperta e la connessione attiva.</li>
+    <li><b>Avanti non si attiva:</b> il ruolo non ha ancora confermato, oppure i lupi non hanno scelto lo stesso nome.</li>
+    <li><b>Il telefono mostra una versione vecchia:</b> ricarica la pagina.</li>
+    <li><b>Il tasto indietro:</b> chiude solo la finestra aperta (come questa), non esce dalla partita.</li></ul>`)}
+  </div>`;
+}
+
+const GUIDE_TABS = [['personaggi','Personaggi'],['regole','Come si gioca'],['app','Guida all\'app']];
+function guideHtml(tab){
+  const body = tab === 'personaggi' ? guidePersonaggi() : tab === 'regole' ? guideRegole() : guideApp();
+  return `<h1>Regole e guida</h1><div class="sub">Lupi e Contadini</div>
+    <div class="tabs">${GUIDE_TABS.map(([k,l])=>`<button class="mini ${tab===k?'':'ghost'}" data-act="gtab" data-t="${k}" type="button">${l}</button>`).join('')}</div>
+    ${body}`;
+}
+function openGuide(tab){ showModal(`<div id="guide">${guideHtml(tab)}</div>`); }
+function setGuideTab(tab){
+  const g = document.getElementById('guide'); if (!g) return;
+  g.innerHTML = guideHtml(tab);
+  g.closest('.modal')?.scrollTo(0, 0);
+}
+
 
 </script>
 </body>
