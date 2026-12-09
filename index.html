@@ -140,6 +140,11 @@ body.dark .sleep .moon{color:#2e2445}
 .steps span{font-size:13px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
 .steps span.cur{border-color:var(--gold);color:var(--gold2);background:rgba(217,182,111,.1)}
 .steps span.done{opacity:.4}
+.chron{list-style:none;padding:0;margin:8px 0 0}
+.chron li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line)}
+.chron li:last-child{border-bottom:none}
+.chron b{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:13px;letter-spacing:.06em;color:var(--gold2)}
+.pick.me{opacity:.45}
 .grp{font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.08em;color:var(--gold2);margin:16px 0 2px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--text);font-size:17px;margin:10px 0}
 .chk input{width:auto;margin:0}
@@ -168,6 +173,12 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 <div id="modal-root"></div>
 <div id="art-defs"></div>
 <script type="text/plain" id="release-notes">
+## Versione 11 (09/12/2026)
+- Nuova "Cronaca del villaggio" visibile a tutti all'alba, di giorno e al tramonto (anche ai giocatori eliminati e al narratore): notte per notte chi è morto, giorno per giorno chi è andato al rogo e tra chi si è fatto il ballottaggio. Non mostra mai ruoli o azioni notturne.
+- Giocatori: le schermate di alba, giorno e tramonto sono identiche per tutti; l'unica parte personale è il riquadro coperto "Il tuo ruolo", da tenere premuto.
+- Votazione: il proprio nome resta nell'elenco (non votabile), così la lista è uguale su ogni telefono.
+- Alba: anche i giocatori vedono le lapidi dei morti della notte.
+
 ## Versione 10 (09/12/2026)
 - Nuovi ruoli aggiuntivi dal regolamento ufficiale di Lupus in Tabula: Gufo, Criceto mannaro, Mitomane, Indemoniato, ciascuno con carta illustrata, descrizione e regole.
 - Sala d'attesa: i ruoli sono divisi in "Ruoli consigliati" (proposti in automatico) e "Ruoli aggiuntivi" (spenti, li attiva il narratore), con il numero minimo di giocatori consigliato; l'indicatore di equilibrio avvisa se un ruolo aggiuntivo è usato con pochi giocatori.
@@ -243,7 +254,7 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 </script>
 <script type="text/plain" id="ai-doc">
 DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
-Versione app: 10
+Versione app: 11
 
 1. COS'È
 Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore (che non gioca) crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
@@ -290,6 +301,8 @@ Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, ch
 - Lupi proposti: 1 ogni 3-4 giocatori (5 giocatori 1, 6-8 2, 9-12 3, 13-16 4, 17+ 5).
 - Ordine notte: 1a notte Innamorati, Lupi, Veggente, Gufo, Guardia; dalla 2a Lupi, Veggente, Becchino, Gufo, Guardia; alla fine della 2a anche Mitomane. Ruoli morti chiamati comunque con attesa fittizia.
 - Alba: protezione, attacco lupi (nessun effetto sul Criceto), trasformazione Figlio dei lupi, morte del Criceto indagato dalla Veggente, morte dell'innamorato, trasformazione del Mitomane, gufato.
+- Cronaca pubblica in meta/publicLog [{t:'Notte 1'|'Giorno 1', line}], senza ruoli; ballottaggi del giorno in meta/ballots.
+- Schermate dei giocatori di alba/giorno/tramonto identiche per tutti; unica parte personale il riquadro coperto Il tuo ruolo.
 - Giorno: voto palese visibile a tutti, ballottaggio tra i pari ripetibile finché c'è accordo, il narratore conferma il rogo.
 - Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi. Vincono i lupi se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi (a parità la partita continua). Il Figlio dei lupi conta come villaggio finché non viene morso. Controllo all'alba e dopo ogni rogo.
 
@@ -316,7 +329,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "10";
+const APP_VERSION = "11";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -784,7 +797,7 @@ async function startGame(){
   const settings = { lupi:st.lupi, veggente:st.veggente, guardia:st.guardia, becchino:st.becchino, innamorati:st.innamorati, figlio:st.figlio, gufo:!!st.gufo, criceto:!!st.criceto, mitomane:!!st.mitomane, indemoniato:!!st.indemoniato, notte:st.notte };
   await dbUpdate({
     [P('roles')]:Rl, [P('private')]:priv, [P('secret')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null,
-    [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal', [P('meta/history')]:null,
+    [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal', [P('meta/history')]:null, [P('meta/publicLog')]:null, [P('meta/ballots')]:null,
     [P('meta/gid')]:Date.now().toString(36) + Math.random().toString(36).slice(2,6)
   });
 }
@@ -888,6 +901,14 @@ function nightLines(n){
 function diaryCard(title, lines){
   return `<div class="card"><h2>${title}</h2>${lines.length ? `<ul class="notes">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>` : '<p class="small muted">Nessuna azione ancora.</p>'}</div>`;
 }
+const names = l => { l = l.map(PN); return l.length > 1 ? l.slice(0,-1).join(', ') + ' e ' + l[l.length-1] : (l[0] || ''); };
+const withPub = (t, line) => [...(S.meta?.publicLog || []), { t, line }];
+function publicRecap(m, open=true){
+  const L = m.publicLog || [];
+  if (!L.length) return '';
+  return `<div class="card"><details${open?' open':''}><summary><h2 style="display:inline">Cronaca del villaggio</h2></summary>
+    <ul class="chron">${L.map(x => `<li><b>${esc(x.t)}</b><span>${esc(x.line)}</span></li>`).join('')}</ul></details></div>`;
+}
 const withLog = extra => [...(S.secret?.log || []), ...extra];
 async function resolveNight(){
   const m = S.meta, n = m.n, acts = S.actions?.[n] || {};
@@ -929,6 +950,7 @@ async function resolveNight(){
   upd[P('secret/log')] = log;
   upd[P('meta/alive')] = aliveMap;
   upd[P('meta/lastDeaths')] = deaths.length ? deaths : null;
+  upd[P('meta/publicLog')] = withPub(`Notte ${n}`, deaths.length ? `${deaths.length>1?'Vittime della notte':'Vittima della notte'}: ${names(deaths)}.` : 'Nessuna vittima.');
   const win = winner(aliveMap, roles);
   if (win) Object.assign(upd, endPayload(win, roles, log));
   else upd[P('meta/phase')] = 'dawn';
@@ -941,7 +963,7 @@ function endPayload(win, roles, log){
 
 /* ---------- GIORNO ---------- */
 async function openVote(){
-  await dbUpdate({ [P('meta/phase')]:'day', [P('meta/d')]:S.meta.n, [P('meta/round')]:1, [P('meta/candidates')]:aliveIds(), [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null });
+  await dbUpdate({ [P('meta/phase')]:'day', [P('meta/d')]:S.meta.n, [P('meta/round')]:1, [P('meta/candidates')]:aliveIds(), [P('meta/ballots')]:null, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null });
 }
 function tally(){
   const m = S.meta, v = S.votes?.[m.d]?.[m.round] || {}, c = {};
@@ -951,7 +973,7 @@ function tally(){
   const top = max ? Object.keys(c).filter(u => c[u].length === max) : [];
   return { c, max, top, voted:Object.keys(v).filter(alive).length };
 }
-async function ballot(top){ await dbUpdate({ [P('meta/round')]:S.meta.round+1, [P('meta/candidates')]:top, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null }); }
+async function ballot(top){ await dbUpdate({ [P('meta/round')]:S.meta.round+1, [P('meta/candidates')]:top, [P('meta/ballots')]:[...(S.meta.ballots||[]), top], [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null }); }
 async function setTimer(min){
   const dur = Math.max(0, +min || 0) * 60000;
   await dbUpdate({ [P('meta/timerEnd')]: dur ? Date.now() + dur : null, [P('meta/timerDur')]: dur || null });
@@ -965,6 +987,11 @@ async function burn(uid){
     ...Object.entries(t.c).filter(([u,v])=>v.length).map(([u,v]) => `${PN(u)}: ${v.length} ${v.length===1?'voto':'voti'} (${v.map(PN).join(', ')})`),
     `Al rogo: ${deaths.map(x => PN(x) + ' (' + ROLES[S.roles[x]]?.name + ')').join(' e ')}.` ] }]);
   upd[P('secret/log')] = log;
+  const bl = S.meta.ballots || [], others = deaths.filter(x => x !== uid);
+  const pub = (bl.length ? `${bl.length>1?`${bl.length} ballottaggi, l'ultimo`:'Ballottaggio'} tra ${names(bl[bl.length-1])}: ` : '')
+    + `${bl.length?'il':'Il'} villaggio ha mandato al rogo ${PN(uid)}.` + (others.length ? ` Con lui muore anche ${names(others)}.` : '');
+  upd[P('meta/publicLog')] = withPub(`Giorno ${S.meta.d}`, pub);
+  upd[P('meta/ballots')] = null;
   const win = winner(aliveMap, S.roles);
   if (win) Object.assign(upd, endPayload(win, S.roles, log));
   else upd[P('meta/phase')] = 'sunset';
@@ -974,14 +1001,14 @@ async function removePlayer(uid){
   if (!confirm(`Eliminare ${S.players[uid]?.name} dalla partita?`)) return;
   if (S.meta.phase === 'lobby') return dbSet(P(`players/${uid}`), null);
   const aliveMap = {...S.meta.alive}; aliveMap[uid] = false;
-  const upd = { [P('meta/alive')]:aliveMap };
+  const upd = { [P('meta/alive')]:aliveMap, [P('meta/publicLog')]:withPub('Fuori dal gioco', `${PN(uid)} ha lasciato la partita.`) };
   const win = winner(aliveMap, S.roles);
   if (win) Object.assign(upd, endPayload(win, S.roles));
   await dbUpdate(upd);
 }
 async function newGameSamePlayers(){
   await dbUpdate({ [P('meta/phase')]:'lobby', [P('meta/winner')]:null, [P('meta/reveal')]:null, [P('meta/alive')]:null,
-    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/history')]:null, [P('meta/awards')]:null, [P('meta/gufato')]:null, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
+    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/history')]:null, [P('meta/publicLog')]:null, [P('meta/ballots')]:null, [P('meta/awards')]:null, [P('meta/gufato')]:null, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
     [P('roles')]:null, [P('private')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null, [P('secret')]:null });
 }
 
@@ -1265,12 +1292,12 @@ function renderMaster(m){
       <div class="script">"Il villaggio si sveglia. ${d ? `Stanotte è morto: ${d}.` : 'Stanotte non è morto nessuno.'}"</div>
       ${tombstone(m.lastDeaths, 'Nessuna vittima')}
       <button class="primary" data-act="openvote" type="button">Apri la votazione</button></div>
-      ${diaryCard(`Cosa è successo nella notte ${m.n} (solo per te)`, (S.secret?.log||[]).filter(x=>x.t===`Notte ${m.n}`).flatMap(x=>x.lines))}${secretPanel()}`;
+      ${publicRecap(m, false)}${diaryCard(`Cosa è successo nella notte ${m.n} (solo per te)`, (S.secret?.log||[]).filter(x=>x.t===`Notte ${m.n}`).flatMap(x=>x.lines))}${secretPanel()}`;
   }
   if (m.phase === 'day') return masterDay(m);
   if (m.phase === 'sunset') return `<div class="card"><h2>Tramonto</h2>
       <div class="script">"${deathText(m.dayDeaths)} ${m.dayDeaths?.length>1?'sono stati mandati':'è stato mandato'} al rogo."</div>${tombstone(m.dayDeaths, '', 'Al rogo')}
-      <button class="primary" data-act="nextnight" type="button">Il villaggio si addormenta: notte ${m.n+1}</button></div>${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
+      <button class="primary" data-act="nextnight" type="button">Il villaggio si addormenta: notte ${m.n+1}</button></div>${publicRecap(m, false)}${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
   if (m.phase === 'end') return endScreen(m) + `<button class="primary" data-act="newgame" type="button">Nuova partita con gli stessi giocatori</button><button class="ghost" data-act="endgame" type="button">Chiudi partita</button>`;
   return '';
 }
@@ -1323,7 +1350,7 @@ function masterDay(m){
       ${guf ? `<div class="script small">Il Gufo ha indicato <b>${nameOf(guf)}</b>. Annuncialo quando hanno votato tutti: "Il gufo ha indicato ${nameOf(guf)}."</div>` : ''}
       ${tie ? `<p>${gufAdds ? `Al ballottaggio: ${t.top.map(nameOf).join(', ')} e ${nameOf(guf)} (gufato).` : `Pareggio tra ${fin.map(nameOf).join(', ')}.`}</p><button class="primary" data-act="ballot" data-c="${fin.join(',')}" type="button">${gufAdds ? 'Ballottaggio con il gufato' : 'Ballottaggio tra i più votati'}</button>`
             : fin.length===1 ? `<button class="primary" data-act="burn" data-u="${fin[0]}" type="button">Conferma il rogo: ${nameOf(fin[0])}</button>` : '<p class="muted">Nessun voto ancora.</p>'}
-    </div>${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
+    </div>${publicRecap(m, false)}${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
 }
 function voteTable(t){
   return `<ul class="list">${Object.entries(t.c).sort((a,b)=>b[1].length-a[1].length).map(([u,vs])=>`
@@ -1359,7 +1386,7 @@ function renderPlayer(m){
     ${TEST.on ? '' : '<button class="ghost" data-act="leave" type="button">Esci</button>'}`;
   if (m.phase === 'end') return endScreen(m) + (TEST.on ? '' : `<button data-act="leave" type="button">Esci</button>`);
   const r = S.myRole;
-  if (!alive(S.uid)) return `<div class="sleep">${MOON_ICON}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${m.phase==='day'?`${timerBox(m)}<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`:''}`;
+  if (!alive(S.uid)) return `<div class="sleep">${MOON_ICON}<h2>Sei fuori dal gioco</h2><p>Puoi seguire la partita in silenzio. I ruoli verranno svelati alla fine.</p></div>${m.phase==='day'?`${timerBox(m)}<div class="card"><h2>Votazione</h2>${voteTable(tally())}</div>`:''}${m.phase!=='night'?publicRecap(m):''}`;
   if (m.phase === 'reveal') return `<h2 class="center">Il tuo ruolo</h2><div class="card">${flipCard(r)}
     <div class="privacy">${CROSS.replace('#d9b66f','#8b6cc9').replace('M10 1v24M3 8h14','M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 8v4M10 15v.5')}<span>Prima di girarla, avvicina il telefono e copri lo schermo con l'altra mano: la carta si vede solo finché tieni premuto.</span></div></div><p class="center muted small">Telefono verso di te, luminosità bassa.</p>`;
   if (m.phase === 'night') {
@@ -1367,9 +1394,9 @@ function renderPlayer(m){
     if (!step || isDone(k)) return sleepScreen();
     return playerAction(m, step, k);
   }
-  if (m.phase === 'dawn') return `<div class="sleep">${MOON_ICON}<h2>Il villaggio si sveglia</h2><p>Ascolta il narratore.</p></div>${myRoleBox()}`;
-  if (m.phase === 'day') return playerDay(m) + myRoleBox();
-  if (m.phase === 'sunset') return `<div class="card center"><h2>Tramonto</h2>${tombstone(m.dayDeaths, '', 'Al rogo')}</div>${myRoleBox()}`;
+  if (m.phase === 'dawn') return `<div class="card center"><h2>Il villaggio si sveglia</h2><p class="small muted">Ascolta il narratore.</p>${tombstone(m.lastDeaths, 'Nessuna vittima')}</div>${publicRecap(m)}${myRoleBox()}`;
+  if (m.phase === 'day') return playerDay(m) + publicRecap(m) + myRoleBox();
+  if (m.phase === 'sunset') return `<div class="card center"><h2>Tramonto</h2>${tombstone(m.dayDeaths, '', 'Al rogo')}</div>${publicRecap(m)}${myRoleBox()}`;
   return '';
 }
 function sleepScreen(){ return `<div class="sleep">${MOON_ICON}<h2>Occhi chiusi</h2><p>Il villaggio dorme.</p></div>`; }
@@ -1438,11 +1465,11 @@ function playerAction(m, step, k){
 function playerDay(m){
   const d = deathText(m.lastDeaths), t = tally();
   const myVote = S.votes?.[m.d]?.[m.round]?.[S.uid];
-  const cands = (m.candidates||[]).filter(u => u !== S.uid);
+  const cands = m.candidates || [];
   return `${timerBox(m)}<div class="card"><h2>Stanotte</h2>${tombstone(m.lastDeaths, 'Nessuna vittima')}</div>
     <div class="card"><h2>${m.round>1?'Ballottaggio':'Chi mandi al rogo?'}</h2>
     ${m.round>1 && m.gufato && (m.candidates||[]).includes(m.gufato) ? `<p class="small muted">Il Gufo ha indicato ${nameOf(m.gufato)}.</p>` : ''}
-    ${cands.map(u=>`<button class="pick ${myVote===u?'sel':''}" data-act="vote" data-u="${u}" type="button">${who(u)}${m.round>1 && u===m.gufato ? ' <span class="chip">gufato</span>' : ''}</button>`).join('')}
+    ${cands.map(u=>`<button class="pick ${myVote===u?'sel':''}${u===S.uid?' me':''}" data-act="vote" data-u="${u}" type="button" ${u===S.uid?'disabled':''}>${who(u)}${u===S.uid?' <span class="chip">tu</span>':''}${m.round>1 && u===m.gufato ? ' <span class="chip">gufato</span>' : ''}</button>`).join('')}
     <p class="small muted">Puoi cambiare voto finché il narratore non conferma.</p></div>
     <div class="card"><h2>Voti</h2>${voteTable(t)}</div>`;
 }
@@ -1675,6 +1702,8 @@ function guideApp(){
     <li>Con il Gufo in gioco, nella prima votazione l'app ti mostra il gufato: annuncialo quando hanno votato tutti. Se non è già il più votato, il pulsante diventa <b>Ballottaggio con il gufato</b>.</li>
     <li>Tocca <b>Conferma il rogo</b>, leggi il testo del tramonto e avvia la notte successiva.</li></ol>
     <p>${T('G')} Tocca il nome di chi vuoi mandare al rogo. Puoi cambiare voto finché il narratore non conferma. Sotto vedi in tempo reale chi ha votato chi.</p>`)}
+  ${sec('Cronaca del villaggio', `<p>${T('G')} ${T('N',true)} All'alba, di giorno e al tramonto tutti vedono la <b>Cronaca del villaggio</b>: notte per notte chi è morto, giorno per giorno chi è stato mandato al rogo e tra chi si è fatto il ballottaggio. Non riporta mai i ruoli né chi ha attaccato o protetto: solo quello che il narratore ha annunciato a voce.</p>
+    <p>Di giorno lo schermo è identico per tutti i giocatori vivi: morti della notte, timer, votazione, voti, cronaca e il riquadro coperto <b>Il tuo ruolo</b>, che si apre solo tenendo premuto. Il tuo nome compare nell'elenco ma non è votabile.</p>`)}
   ${sec('8. Se vieni eliminato', `<p>${T('G')} Il telefono passa alla schermata "Sei fuori dal gioco": puoi seguire le votazioni ma non vedi i ruoli degli altri. Non parlare e non fare gesti fino alla fine.</p>`)}
   ${sec('9. Fine partita', `<ul><li>L'app annuncia chi ha vinto e mostra a tutti i ruoli di ogni giocatore.</li>
     <li><b>I riconoscimenti</b> premiano il più accusato, il lupo più insospettabile, chi ha votato più spesso un lupo e chi è stato salvato dalla Guardia.</li>
