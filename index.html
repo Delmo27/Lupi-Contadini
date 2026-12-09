@@ -73,6 +73,18 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 <div id="app"><p class="sub" style="margin-top:40vh">Caricamento…</p></div>
 <div id="modal-root"></div>
 <script type="text/plain" id="release-notes">
+## Versione 4 (09/12/2026)
+- Narratore: testo da leggere completo per ogni ruolo (es. "Guardia del corpo, svegliati. Chi vuoi proteggere stanotte?"), con apertura e chiusura della notte.
+- Narratore: diario della notte in tempo reale con tutte le azioni (vittima dei lupi, chi indaga la Veggente e il risultato, chi protegge la Guardia, chi esamina il Becchino).
+- Alba: riepilogo della notte con l'esito (morto, protetto, Figlio dei lupi trasformato).
+- Giorno: storico completo della partita consultabile dal narratore.
+- Fine partita: tutti vedono com'è andata, notte per notte e giorno per giorno.
+
+## Versione 3 (09/12/2026)
+- Corretta la condizione di vittoria dei lupi: vincono solo se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi. A parità (es. 3 contro 3) la partita continua.
+- Area di test: di notte la barra in alto indica quale ruolo è chiamato e chi lo ha, con collegamento diretto alla sua vista.
+- Glossario aggiornato con le nuove condizioni di vittoria.
+
 ## Versione 2 (09/12/2026)
 - Ruoli fissi: la Guardia del corpo sostituisce la scelta Dottore/Guardia, gli Innamorati sostituiscono la scelta Massoni/Innamorati.
 - Nuova area riservata con accesso email, visibile solo all'amministratore: area di test, partite attive, note di rilascio, documento per l'assistente.
@@ -96,7 +108,7 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:14px}
 </script>
 <script type="text/plain" id="ai-doc">
 DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
-Versione app: 2
+Versione app: 4
 
 1. COS'È
 Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
@@ -124,7 +136,7 @@ Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un t
 /games/{CODE}/actions/{n}/{uid} azione notturna
 /games/{CODE}/wolf/{n}/{uid}    scelta di ogni lupo (leggibile da lupi e narratore)
 /games/{CODE}/votes/{d}/{round}/{uid} voto palese
-/games/{CODE}/secret            note solo per il narratore
+/games/{CODE}/secret/log        diario per il narratore: [{t:'Notte 1'|'Giorno 1', lines:[...]}]; copiato in meta/history a fine partita e mostrato a tutti
 Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, che deve restare con l'app aperta.
 
 5. RUOLI E REGOLE
@@ -139,10 +151,10 @@ Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, ch
 - Ordine notte: 1a notte Innamorati, Lupi, Veggente, Guardia; dalla 2a Lupi, Veggente, Becchino, Guardia. Ruoli morti chiamati comunque con attesa fittizia.
 - Alba: protezione, attacco lupi, trasformazione Figlio dei lupi, morte dell'innamorato.
 - Giorno: voto palese visibile a tutti, ballottaggio tra i pari ripetibile finché c'è accordo, il narratore conferma il rogo.
-- Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi, i lupi se sono almeno quanti gli altri vivi.
+- Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi. Vincono i lupi se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi (anche a parità, es. 2 contro 2 o 3 contro 3, la partita continua). Il Figlio dei lupi conta come villaggio finché non viene morso. Controllo all'alba e dopo ogni rogo.
 
 6. AREA DI TEST
-Partita simulata in memoria sul solo dispositivo (database finto con la stessa interfaccia di Firebase), giocatori finti, menu per cambiare vista tra narratore e giocatori, pulsanti per azioni notturne e voti casuali.
+Partita simulata in memoria sul solo dispositivo (database finto con la stessa interfaccia di Firebase), giocatori finti, menu per cambiare vista tra narratore e giocatori, indicazione del ruolo chiamato di notte con collegamento diretto alla sua vista, pulsanti per azioni notturne e voti casuali.
 
 7. COMANDI UTILI PER L'ASSISTENTE
 - "Allego index.html versione X. Modifica [cosa], lascia struttura e dati come sono, aggiorna note di rilascio e documento per l'assistente, forniscimi direttamente lo zip."
@@ -158,7 +170,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "2";
+const APP_VERSION = "4";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -491,9 +503,32 @@ function killChain(ids, aliveMap, roles){
 function winner(aliveMap, roles){
   const al = Object.keys(aliveMap).filter(u => aliveMap[u]);
   const w = al.filter(u => roles[u] === 'lupo').length;
+  const o = al.length - w;
   if (w === 0) return 'villaggio';
-  if (w >= al.length - w) return 'lupi';
+  if (w > o || (w === 1 && o <= 2)) return 'lupi';
   return null;
+}
+const PN = uid => S.players?.[uid]?.name || '?';
+function nightLines(n){
+  const acts = S.actions?.[n] || {}, w = S.wolf?.[n] || {}, out = [];
+  const lovers = Object.keys(S.roles).filter(u => S.roles[u]==='innamorato');
+  if (n === 1 && lovers.length) out.push(`Innamorati: ${lovers.map(PN).join(' e ')}${lovers.every(u=>acts[u])?' si sono riconosciuti':''}.`);
+  const wv = Object.values(w);
+  if (wv.length) { const ag = wolfAgreement(); out.push(ag ? `Lupi: scelgono di sbranare ${PN(ag)}.` : `Lupi: non ancora concordi (${Object.entries(w).map(([a,b])=>PN(a)+' → '+PN(b)).join(', ')}).`); }
+  Object.entries(acts).forEach(([u,t]) => {
+    const r = S.roles[u];
+    if (r === 'veggente') out.push(`Veggente (${PN(u)}): indaga ${PN(t)}, che ${S.roles[t]==='lupo'?'È UN LUPO':'non è un lupo'}.`);
+    if (r === 'guardia') out.push(`Guardia (${PN(u)}): protegge ${PN(t)}.`);
+    if (r === 'becchino') out.push(t==='none' ? `Becchino (${PN(u)}): nessun morto da esaminare.` : `Becchino (${PN(u)}): esamina ${PN(t)}, che era ${ROLES[S.roles[t]]?.name}.`);
+  });
+  return out;
+}
+function diaryCard(title, lines){
+  return `<div class="card"><h2>${title}</h2>${lines.length ? `<ul class="notes">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>` : '<p class="small muted">Nessuna azione ancora.</p>'}</div>`;
+}
+function logPayload(extra){
+  const log = [...(S.secret?.log || []), ...extra];
+  return { [P('secret/log')]:log, _log:log };
 }
 async function resolveNight(){
   const m = S.meta, n = m.n, acts = S.actions?.[n] || {};
@@ -507,22 +542,27 @@ async function resolveNight(){
       roles[target] = 'lupo';
       upd[P(`roles/${target}`)] = 'lupo';
       upd[P(`private/${target}/msg`)] = { n, text:'I lupi ti hanno morso: da questa notte sei un Lupo e cacci con loro.' };
-      note = `${S.players[target].name} (Figlio dei lupi) è diventato lupo.`;
+      note = `Esito: ${S.players[target].name} era il Figlio dei lupi: non muore e da ora è un lupo. Nessun morto.`;
       const wolves = Object.keys(roles).filter(u => roles[u]==='lupo');
       wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(x=>S.players[x].name));
     } else deaths = killChain([target], aliveMap, roles);
-  } else if (target && target === prot) note = `${S.players[target].name} è stato protetto dalla Guardia.`;
+  } else if (target && target === prot) note = `Esito: i lupi hanno attaccato ${S.players[target].name}, ma la Guardia ha impedito la morte. Nessun morto.`;
+  const lines = nightLines(n);
+  lines.push(note || (deaths.length ? `Esito: muore ${deaths.map(PN).join(' e ')}.` : 'Esito: nessun morto.'));
+  if (note && deaths.length) lines.push(`Esito: muore ${deaths.map(PN).join(' e ')}.`);
+  const lp = logPayload([{ t:`Notte ${n}`, lines }]);
+  upd[P('secret/log')] = lp._log;
   if (protUid) upd[P(`private/${protUid}/blocked`)] = prot || null;
   upd[P('meta/alive')] = aliveMap;
   upd[P('meta/lastDeaths')] = deaths.length ? deaths : null;
   upd[P('secret/notes')] = note || null;
   const win = winner(aliveMap, roles);
-  if (win) Object.assign(upd, endPayload(win, roles));
+  if (win) Object.assign(upd, endPayload(win, roles, lp._log));
   else upd[P('meta/phase')] = 'dawn';
   await dbUpdate(upd);
 }
-function endPayload(win, roles){
-  return { [P('meta/phase')]:'end', [P('meta/winner')]:win, [P('meta/reveal')]:roles };
+function endPayload(win, roles, log){
+  return { [P('meta/phase')]:'end', [P('meta/winner')]:win, [P('meta/reveal')]:roles, [P('meta/history')]:log || S.secret?.log || null };
 }
 
 /* ---------- GIORNO ---------- */
@@ -542,8 +582,13 @@ async function burn(uid){
   const aliveMap = {...S.meta.alive};
   const deaths = killChain([uid], aliveMap, S.roles);
   const upd = { [P('meta/alive')]:aliveMap, [P('meta/dayDeaths')]:deaths };
+  const t = tally();
+  const lp = logPayload([{ t:`Giorno ${S.meta.d}`, lines:[
+    ...Object.entries(t.c).filter(([u,v])=>v.length).map(([u,v]) => `${PN(u)}: ${v.length} ${v.length===1?'voto':'voti'} (${v.map(PN).join(', ')})`),
+    `Al rogo: ${deaths.map(x => PN(x) + ' (' + ROLES[S.roles[x]]?.name + ')').join(' e ')}.` ] }]);
+  upd[P('secret/log')] = lp._log;
   const win = winner(aliveMap, S.roles);
-  if (win) Object.assign(upd, endPayload(win, S.roles));
+  if (win) Object.assign(upd, endPayload(win, S.roles, lp._log));
   else upd[P('meta/phase')] = 'sunset';
   await dbUpdate(upd);
 }
@@ -558,7 +603,7 @@ async function removePlayer(uid){
 }
 async function newGameSamePlayers(){
   await dbUpdate({ [P('meta/phase')]:'lobby', [P('meta/winner')]:null, [P('meta/reveal')]:null, [P('meta/alive')]:null,
-    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
+    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/history')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
     [P('roles')]:null, [P('private')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null, [P('secret')]:null });
 }
 
@@ -620,8 +665,13 @@ function testBar(){
     return `<option value="${u}" ${S.uid===u?'selected':''}>${nameOf(u)}${r?' · '+ROLES[r]?.name:''}${m?.alive && !alive(u)?' †':''}</option>`;
   }));
   const canRnd = m && (m.phase === 'night' || m.phase === 'day');
+  let called = '';
+  if (m?.phase === 'night') {
+    const g = mGet('games/TEST'), step = m.steps[m.step], h = holdersOf(step, g);
+    called = `<div class="small" style="margin:2px 0 6px">Chiamato ora: <b style="color:var(--gold2)">${STEP_LABEL[step]}</b> · ${h.length ? h.map(u => `<a href="#" class="link" data-act="goto" data-u="${u}">${nameOf(u)}</a>`).join(', ') : '<span class="muted">morto o assente</span>'}</div>`;
+  }
   return `<div class="testbar"><div class="row"><b style="flex:0;color:var(--gold2);white-space:nowrap">Test</b>
-      <select id="testview" aria-label="Vista">${opts.join('')}</select></div>
+      <select id="testview" aria-label="Vista">${opts.join('')}</select></div>${called}
     <div class="row">
       ${m?.phase==='lobby' ? '<button class="mini" data-act="addfake" type="button">+ Giocatore</button>' : ''}
       ${canRnd ? `<button class="mini" data-act="rnd" type="button">${m.phase==='night'?'Azioni casuali':'Voti casuali'}</button>` : ''}
@@ -750,8 +800,8 @@ function renderMaster(m){
     const d = deathText(m.lastDeaths);
     return `<div class="card"><h2>Alba</h2>
       <div class="script">Il villaggio si sveglia. ${d ? `Stanotte è morto: ${d}.` : 'Stanotte non è morto nessuno.'}</div>
-      ${S.secret?.notes ? `<p class="small muted">Solo per te: ${esc(S.secret.notes)}</p>` : ''}
-      <button class="primary" data-act="openvote" type="button">Apri la votazione</button></div>${secretPanel()}`;
+      <button class="primary" data-act="openvote" type="button">Apri la votazione</button></div>
+      ${diaryCard(`Cosa è successo nella notte ${m.n} (solo per te)`, (S.secret?.log||[]).filter(x=>x.t===`Notte ${m.n}`).flatMap(x=>x.lines))}${secretPanel()}`;
   }
   if (m.phase === 'day') return masterDay(m);
   if (m.phase === 'sunset') return `<div class="card"><h2>Tramonto</h2>
@@ -762,9 +812,13 @@ function renderMaster(m){
 }
 function masterNight(m){
   const step = m.steps[m.step], h = holdersOf(step), n = m.n;
-  const call = { innamorati:'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', guardia:'Guardia del corpo' }[step];
-  const plural = ['innamorati','lupi'].includes(step);
-  const verb = { innamorati:' e riconoscetevi', lupi:' e scegliete la vittima', veggente:' e scegli chi indagare', becchino:' e scegli quale morto esaminare', guardia:' e scegli chi proteggere' }[step];
+  const SCRIPT = {
+    innamorati:['Innamorati, svegliatevi e guardatevi negli occhi: da questa notte il vostro destino è legato.','Innamorati, tornate a dormire.'],
+    lupi:['Lupi, svegliatevi. Scegliete insieme chi sbranare stanotte.','Lupi, tornate a dormire.'],
+    veggente:['Veggente, svegliati. Di chi vuoi conoscere la vera natura?','Veggente, torna a dormire.'],
+    becchino:['Becchino, svegliati. Quale defunto vuoi esaminare?','Becchino, torna a dormire.'],
+    guardia:['Guardia del corpo, svegliati. Chi vuoi proteggere stanotte?','Guardia del corpo, torna a dormire.']
+  }[step];
   let body = '';
   if (h.length === 0) {
     const left = Math.max(0, Math.ceil(((m.settings.notte||12)*1000 - (Date.now()-m.stepAt))/1000));
@@ -780,12 +834,13 @@ function masterNight(m){
   const ready = stepReady(), last = m.step === m.steps.length-1;
   return `<div class="card">
       <div class="steps">${m.steps.map((s,i)=>`<span class="${i===m.step?'cur':i<m.step?'done':''}">${STEP_LABEL[s]}</span>`).join('')}</div>
-      <div class="script">${call}, ${plural?'aprite':'apri'} gli occhi${verb}.</div>
+      ${m.step===0 ? '<div class="script small">"Cala la notte sul villaggio. Tutti chiudete gli occhi."</div>' : ''}
+      <div class="script">"${SCRIPT[0]}"</div>
       ${body}
-      <div class="script small">Poi: "${call}, ${plural?'chiudete':'chiudi'} gli occhi."</div>
+      <div class="script small">Poi: "${SCRIPT[1]}"${last ? ' Quindi: "Sorge il sole, il villaggio si sveglia."' : ''}</div>
       <button class="primary" data-act="nextstep" type="button" ${ready?'':'disabled'}>${last?'Fine notte: calcola l\'alba':'Avanti'}</button>
       ${!ready && h.length ? '<button class="ghost mini" data-act="forcestep" type="button">Salta questo passaggio</button>' : ''}
-    </div>${secretPanel()}`;
+    </div>${diaryCard(`Diario della notte ${n} (solo per te)`, nightLines(n))}${secretPanel()}`;
 }
 function masterDay(m){
   const t = tally(), nAlive = aliveIds().length, tie = t.top.length > 1;
@@ -794,7 +849,7 @@ function masterDay(m){
       <p class="small muted">Hanno votato ${t.voted} su ${nAlive}.</p>
       ${tie ? `<p>Pareggio tra ${t.top.map(nameOf).join(', ')}.</p><button class="primary" data-act="ballot" type="button">Ballottaggio tra i più votati</button>`
             : t.top.length===1 ? `<button class="primary" data-act="burn" data-u="${t.top[0]}" type="button">Conferma il rogo: ${nameOf(t.top[0])}</button>` : '<p class="muted">Nessun voto ancora.</p>'}
-    </div>${secretPanel()}`;
+    </div>${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
 }
 function voteTable(t){
   return `<ul class="list">${Object.entries(t.c).sort((a,b)=>b[1].length-a[1].length).map(([u,vs])=>`
@@ -809,11 +864,16 @@ function secretPanel(){
     <details><summary class="muted small">Gestione giocatori</summary>
     <ul class="list">${ids.filter(alive).map(u=>`<li><span>${nameOf(u)}</span><button class="mini ghost" data-act="kick" data-u="${u}" type="button">Elimina</button></li>`).join('')}</ul></details></div>`;
 }
+function historyCard(log, title){
+  if (!log || !log.length) return '';
+  return `<div class="card"><details><summary><h2 style="display:inline">${title}</h2></summary>${log.map(x=>`<p style="margin:12px 0 4px;color:var(--gold2)">${esc(x.t)}</p><ul class="notes">${(x.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`).join('')}</details></div>`;
+}
 function endScreen(m){
   const Rv = m.reveal || {};
   return `<div class="card center"><h2>${m.winner==='lupi'?'Vincono i Lupi':'Vince il Villaggio'}</h2>
     ${svg(m.winner==='lupi'?'lupo':'contadino','role-ico')}</div>
-    <div class="card"><h2>Tutti i ruoli</h2><ul class="list">${playerIds().map(u=>`<li><span class="${alive(u)?'':'dead'}">${nameOf(u)}</span><span>${ROLES[Rv[u]]?.name||''}</span></li>`).join('')}</ul></div>`;
+    <div class="card"><h2>Tutti i ruoli</h2><ul class="list">${playerIds().map(u=>`<li><span class="${alive(u)?'':'dead'}">${nameOf(u)}</span><span>${ROLES[Rv[u]]?.name||''}</span></li>`).join('')}</ul></div>
+    ${historyCard(m.history, 'Com\'è andata')}`;
 }
 
 /* ---- Giocatore ---- */
@@ -954,6 +1014,7 @@ document.addEventListener('click', async e => {
       case 'exittest': exitTest(); break;
       case 'addfake': await addFake(); break;
       case 'rnd': await testRandom(); break;
+      case 'goto': switchView(u); break;
     }
   } catch(err){ alert('Errore: ' + err.message); }
 });
@@ -999,7 +1060,7 @@ function openGlossary(){
     <div class="card small"><h2>Come si gioca</h2>
     <p><b>Notte.</b> Il narratore chiama i ruoli uno alla volta. Si attiva solo il telefono di chi viene chiamato; gli altri restano su "Occhi chiusi". I ruoli morti vengono chiamati comunque.</p>
     <p><b>Giorno.</b> Il narratore annuncia i morti, si discute e si vota dal telefono. Il voto è palese. In caso di pareggio si va al ballottaggio finché il villaggio non trova un accordo.</p>
-    <p><b>Vittoria.</b> Vince il villaggio se muoiono tutti i lupi. Vincono i lupi quando sono tanti quanti gli altri vivi.</p>
+    <p><b>Vittoria.</b> Vince il villaggio se muoiono tutti i lupi. Vincono i lupi quando sono più degli altri giocatori vivi, oppure quando restano 1 lupo e 2 (o meno) giocatori non lupi. Il Figlio dei lupi conta come villaggio finché non viene morso.</p>
     <p><b>Al tavolo.</b> Telefono verso di sé, luminosità bassa, nessuno sbircia. I ruoli dei morti restano segreti fino alla fine.</p></div>`);
 }
 function openRole(r){
