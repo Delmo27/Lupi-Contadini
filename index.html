@@ -140,6 +140,7 @@ body.dark .sleep .moon{color:#2e2445}
 .steps span{font-size:13px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
 .steps span.cur{border-color:var(--gold);color:var(--gold2);background:rgba(217,182,111,.1)}
 .steps span.done{opacity:.4}
+.grp{font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.08em;color:var(--gold2);margin:16px 0 2px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .chk{display:flex;align-items:center;gap:8px;color:var(--text);font-size:17px;margin:10px 0}
 .chk input{width:auto;margin:0}
 .link{color:var(--gold)}
@@ -167,6 +168,14 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 <div id="modal-root"></div>
 <div id="art-defs"></div>
 <script type="text/plain" id="release-notes">
+## Versione 10 (09/12/2026)
+- Nuovi ruoli aggiuntivi dal regolamento ufficiale di Lupus in Tabula: Gufo, Criceto mannaro, Mitomane, Indemoniato, ciascuno con carta illustrata, descrizione e regole.
+- Sala d'attesa: i ruoli sono divisi in "Ruoli consigliati" (proposti in automatico) e "Ruoli aggiuntivi" (spenti, li attiva il narratore), con il numero minimo di giocatori consigliato; l'indicatore di equilibrio avvisa se un ruolo aggiuntivo è usato con pochi giocatori.
+- Notte: nuove fasi per il Gufo e, alla fine della seconda notte, per il Mitomane, con testi del narratore e diario aggiornati.
+- Giorno: con il Gufo in gioco il narratore vede il gufato e lo manda al ballottaggio insieme al più votato.
+- Fine partita: nuova vittoria del Criceto mannaro; l'Indemoniato vince con i lupi.
+- Pagina dei personaggi divisa tra ruoli consigliati e aggiuntivi; guida e regole aggiornate.
+
 ## Versione 9 (09/12/2026)
 - Scoperta del ruolo con la carta che si gira tenendo premuto, più piccola e con l'invito a coprire lo schermo con la mano; la carta torna coperta appena si solleva il dito.
 - Narratore: schermate di passaggio a schermo intero (Notte, Alba, Giorno, Tramonto, Fine) per circa 3 secondi; si chiudono anche toccandole.
@@ -234,7 +243,7 @@ ul.notes{padding-left:18px;margin:6px 0}ul.notes li{margin:4px 0;font-size:16px}
 </script>
 <script type="text/plain" id="ai-doc">
 DOCUMENTO PER L'ASSISTENTE - Lupi e Contadini
-Versione app: 9
+Versione app: 10
 
 1. COS'È
 Webapp personale per giocare a Lupi e Contadini (Lupus in Tabula) attorno a un tavolo, usando i telefoni. Un narratore (che non gioca) crea la partita, i giocatori entrano con QR code, link o codice di 4 lettere e il solo nome. Uso quasi esclusivo da telefono.
@@ -273,9 +282,14 @@ Le risposte di Veggente e Becchino sono calcolate dal telefono del narratore, ch
 - Innamorati: due contadini semplici; si riconoscono la prima notte; se uno muore muore anche l'altro.
 - Figlio dei lupi: se sbranato diventa lupo.
 - Contadino: nessun potere.
+- Ruoli aggiuntivi (spenti di default, attivati dal narratore in sala d'attesa; giocatori minimi consigliati dal regolamento dV Giochi):
+  - Indemoniato (10): umano che vince con i lupi senza conoscerli; nessuna azione; la Veggente lo vede non lupo; conta come umano.
+  - Gufo (12): ogni notte indica un giocatore (meta/gufato). Nel primo voto del giorno il gufato va al ballottaggio con il/i più votato/i; se è già l'unico più votato non cambia nulla.
+  - Criceto mannaro (15): fazione a sé; non può essere sbranato (nessun morto); muore all'alba se indagato dalla Veggente; conta come umano; se vivo a fine partita vince da solo (winner 'criceto').
+  - Mitomane (16): solo alla fine della seconda notte indica un giocatore vivo: se lupo diventa lupo (team dei lupi aggiornato), se veggente diventa veggente, altrimenti resta umano. Risposta privata in private/{uid}/res/2_mitomane.
 - Lupi proposti: 1 ogni 3-4 giocatori (5 giocatori 1, 6-8 2, 9-12 3, 13-16 4, 17+ 5).
-- Ordine notte: 1a notte Innamorati, Lupi, Veggente, Guardia; dalla 2a Lupi, Veggente, Becchino, Guardia. Ruoli morti chiamati comunque con attesa fittizia.
-- Alba: protezione, attacco lupi, trasformazione Figlio dei lupi, morte dell'innamorato.
+- Ordine notte: 1a notte Innamorati, Lupi, Veggente, Gufo, Guardia; dalla 2a Lupi, Veggente, Becchino, Gufo, Guardia; alla fine della 2a anche Mitomane. Ruoli morti chiamati comunque con attesa fittizia.
+- Alba: protezione, attacco lupi (nessun effetto sul Criceto), trasformazione Figlio dei lupi, morte del Criceto indagato dalla Veggente, morte dell'innamorato, trasformazione del Mitomane, gufato.
 - Giorno: voto palese visibile a tutti, ballottaggio tra i pari ripetibile finché c'è accordo, il narratore conferma il rogo.
 - Ruoli dei morti segreti fino alla fine. Vince il villaggio se muoiono tutti i lupi. Vincono i lupi se sono più degli altri vivi, oppure se restano 1 lupo e al massimo 2 non lupi (a parità la partita continua). Il Figlio dei lupi conta come villaggio finché non viene morso. Controllo all'alba e dopo ogni rogo.
 
@@ -302,7 +316,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref as fref, set as fset, get as fget, update as fupdate, onValue as fon, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-const APP_VERSION = "9";
+const APP_VERSION = "10";
 const firebaseConfig = {
   apiKey: "AIzaSyCK1EYWV7DIVdu3ozyZIYDB5qN6b2NoO-U",
   authDomain: "lupi-e-contadini-4c682.firebaseapp.com",
@@ -446,6 +460,61 @@ const ART = {
     <path ${S_} fill="none" d="M54 70 V54 M64 70 V48 M74 70 V54 M54 70 H74"/>
     <path ${S_} fill="none" d="M84 140 L66 150 M116 140 L120 170"/>`, 61),
 
+  gufo: () => cardSvg(`${moon(122,78,36)}
+    <path ${S_} fill="none" d="M14 212 C60 202 120 206 186 192"/>
+    <path ${S_} fill="none" d="M150 198 L168 178 M120 203 L132 220"/>
+    <path ${S_} fill="#2a1f40" d="M164 178 q6 -8 14 -6 q-4 8 -14 6Z M130 220 q8 2 10 10 q-8 0 -10 -10Z"/>
+    <path ${S_} fill="${INK}" d="M100 98 L84 84 L86 106 C74 118 70 138 72 158 C74 182 86 202 100 206 C114 202 126 182 128 158 C130 138 126 118 114 106 L116 84Z"/>
+    <path ${S_} fill="#241a38" d="M86 146 C80 166 84 190 100 202 C116 190 120 166 114 146 C108 156 92 156 86 146Z"/>
+    ${[0,1,2,3].map(i=>`<path d="M90 ${162+i*9} q10 6 20 0" stroke="${GOLD}" stroke-width="1" fill="none" opacity=".7"/>`).join('')}
+    <circle cx="90" cy="124" r="11" fill="#120c1d" ${S_}/><circle cx="110" cy="124" r="11" fill="#120c1d" ${S_}/>
+    <circle cx="90" cy="124" r="6" fill="#f3c96b"/><circle cx="110" cy="124" r="6" fill="#f3c96b"/>
+    <circle cx="90" cy="124" r="2.6" fill="#120c1d"/><circle cx="110" cy="124" r="2.6" fill="#120c1d"/>
+    <path d="M97 134 L100 141 L103 134Z" fill="${GOLD}"/>
+    <path ${S_} fill="none" d="M92 206 v6 M88 212 h8 M108 206 v6 M104 212 h8"/>
+    ${hills}`, 81),
+
+  criceto: () => cardSvg(`${moon(100,86,42)}${hills}
+    <path ${S_} fill="#241a38" d="M58 262 C54 240 62 226 76 222 L124 222 C138 226 146 240 142 262Z"/>
+    <path d="M70 236 h60 M66 248 h68" stroke="${GOLD}" stroke-width=".8" opacity=".6"/>
+    <path ${S_} fill="${INK}" d="M100 140 C78 140 66 156 66 176 C66 198 82 216 100 216 C118 216 134 198 134 176 C134 156 122 140 100 140Z"/>
+    <circle cx="76" cy="144" r="10" fill="${INK}" ${S_}/><circle cx="124" cy="144" r="10" fill="${INK}" ${S_}/>
+    <circle cx="76" cy="144" r="4.5" fill="#b14a6b"/><circle cx="124" cy="144" r="4.5" fill="#b14a6b"/>
+    <path ${S_} fill="#2c2142" d="M82 182 C82 202 118 202 118 182 C112 194 88 194 82 182Z"/>
+    <circle cx="88" cy="166" r="4" fill="#f3c96b"/><circle cx="112" cy="166" r="4" fill="#f3c96b"/>
+    <circle cx="88" cy="166" r="1.6" fill="#120c1d"/><circle cx="112" cy="166" r="1.6" fill="#120c1d"/>
+    <path d="M97 176 L100 179 L103 176Z" fill="#b14a6b"/>
+    <path d="M95.5 181 l1.8 6 l1.8 -6Z M100.9 181 l1.8 6 l1.8 -6Z" fill="#fff"/>
+    <path d="M80 178 h-16 M80 182 l-14 4 M120 178 h16 M120 182 l14 4" stroke="${GOLD}" stroke-width=".9"/>
+    <path ${S_} fill="${INK}" d="M84 208 q-6 10 2 12 q6 -2 4 -10Z M116 208 q6 10 -2 12 q-6 -2 -4 -10Z"/>
+    ${wheat(40,262,46,-6)}${wheat(160,262,46,6)}`, 91),
+
+  mitomane: () => cardSvg(`${crescent(150,50,15)}
+    <path d="M30 70 Q100 40 170 70" stroke="${GOLD}" stroke-width="1.2" fill="none"/>
+    <path ${S_} fill="#3a1f4a" d="M30 70 Q46 110 34 150 L24 150 Q34 110 24 74Z M170 70 Q154 110 166 150 L176 150 Q166 110 176 74Z"/>
+    <path d="M14 250 H186 V286 H14Z" fill="#1c1430"/><path d="M20 250 H180" stroke="${GOLD}" stroke-width="1.2"/>
+    <path ${S_} fill="${INK}" d="M100 120 C90 120 86 130 88 140 C90 148 95 152 100 152 C105 152 110 148 112 140 C114 130 110 120 100 120Z"/>
+    <path ${S_} fill="${INK}" d="M80 156 H120 L128 210 L120 250 H80 L72 210Z"/>
+    <path ${S_} fill="none" d="M80 164 L60 136 M120 164 L140 134"/>
+    <g transform="translate(56 120) rotate(-14)"><path ${S_} fill="#efe1bd" d="M-16 -14 Q0 -22 16 -14 Q18 6 0 16 Q-18 6 -16 -14Z"/>
+      <path d="M-9 -6 q4 -3 7 0 M2 -6 q4 -3 7 0" stroke="#120c1d" stroke-width="2" fill="none"/><path d="M-7 5 Q0 11 7 5" stroke="#120c1d" stroke-width="2" fill="none"/></g>
+    <g transform="translate(144 118) rotate(14)"><path ${S_} fill="#2c2142" d="M-16 -14 Q0 -22 16 -14 Q18 6 0 16 Q-18 6 -16 -14Z"/>
+      <path d="M-9 -4 q4 3 7 0 M2 -4 q4 3 7 0" stroke="#f3c96b" stroke-width="2" fill="none"/><path d="M-7 9 Q0 3 7 9" stroke="#f3c96b" stroke-width="2" fill="none"/></g>
+    <path d="M94 136 h4 M102 136 h4" stroke="${GOLD}" stroke-width="1.2"/>`, 101, 20),
+
+  indemoniato: () => cardSvg(`${moon(146,58,22).replace(/#efe1bd/g,'#e0aaaa')}
+    <path d="M0 236 Q100 220 200 236 V300 H0Z" fill="#1c1430"/>
+    ${[[40,240],[70,250],[130,248],[160,238]].map(([x,y])=>`<path d="M${x} ${y} q-6 -14 0 -24 q6 10 0 24Z" fill="#8b6cc9" opacity=".5"/>`).join('')}
+    <path ${S_} fill="${INK}" d="M100 118 C84 118 76 132 78 146 L70 150 C70 190 62 226 52 262 H148 C138 226 130 190 130 150 L122 146 C124 132 116 118 100 118Z"/>
+    <path ${S_} fill="${INK}" d="M86 128 C76 114 76 100 82 88 C84 102 90 112 96 120Z M114 128 C124 114 124 100 118 88 C116 102 110 112 104 120Z"/>
+    <path ${S_} fill="#05030a" d="M100 130 C90 130 86 140 88 150 C90 158 95 162 100 162 C105 162 110 158 112 150 C114 140 110 130 100 130Z"/>
+    <circle cx="94" cy="146" r="6" fill="#ff6b6b" opacity=".25"/><circle cx="106" cy="146" r="6" fill="#ff6b6b" opacity=".25"/>
+    <circle cx="94" cy="146" r="2.4" fill="#ff6b6b"/><circle cx="106" cy="146" r="2.4" fill="#ff6b6b"/>
+    <path d="M70 180 C50 170 40 190 56 200 C40 206 46 226 64 220" stroke="#8b6cc9" stroke-width="1.6" fill="none" opacity=".8"/>
+    <path d="M130 180 C150 170 160 190 144 200 C160 206 154 226 136 220" stroke="#8b6cc9" stroke-width="1.6" fill="none" opacity=".8"/>
+    <path d="M86 196 h28 M90 208 h20" stroke="${GOLD}" stroke-width="1" opacity=".6"/>
+    <path ${S_} fill="none" d="M100 176 l-6 10 h12Z"/>`, 111),
+
   retro: () => cardSvg(`${moon(100,128,36)}
     <g ${S_} fill="none" opacity=".9"><circle cx="100" cy="128" r="56"/><circle cx="100" cy="128" r="64" stroke-dasharray="2 4"/>
     ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,x1=100+Math.cos(a)*70,y1=128+Math.sin(a)*70,x2=100+Math.cos(a)*82,y2=128+Math.sin(a)*82;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;}).join('')}</g>
@@ -494,10 +563,18 @@ const ROLES = {
   becchino:{name:'Becchino',team:'Villaggio',when:'Dalla seconda notte',desc:'Sceglie un giocatore morto e ne scopre il vero ruolo.',tip:'Le informazioni sui morti aiutano a ricostruire chi ha votato chi.'},
   innamorato:{name:'Innamorato',team:'Villaggio',when:'Prima notte',desc:'Due contadini innamorati si riconoscono la prima notte. Se uno dei due muore, muore anche l\'altro.',tip:'Proteggete il vostro compagno anche nelle votazioni.'},
   figlio:{name:'Figlio dei lupi',team:'Villaggio, poi Lupi',when:'Se viene sbranato',desc:'Inizia come contadino. Se i lupi lo sbranano non muore: diventa un lupo e dalla notte dopo caccia con loro.',tip:'Finché è umano gioca per il villaggio.'},
-  contadino:{name:'Contadino',team:'Villaggio',when:'Mai',desc:'Non ha poteri notturni. Di giorno discute e vota per scoprire i lupi.',tip:'Osserva i voti: dicono più delle parole.'}
+  contadino:{name:'Contadino',team:'Villaggio',when:'Mai',desc:'Non ha poteri notturni. Di giorno discute e vota per scoprire i lupi.',tip:'Osserva i voti: dicono più delle parole.'},
+  gufo:{extra:true,min:12,name:'Gufo',team:'Villaggio',when:'Ogni notte',desc:'Ogni notte indica un giocatore. Il giorno dopo, quando tutti hanno votato, il narratore annuncia il "gufato": va di diritto al ballottaggio insieme al più votato. Se il gufato è già il più votato, non cambia nulla.',tip:'Usalo per mettere sotto pressione chi ti sembra sospetto.'},
+  criceto:{extra:true,min:15,name:'Criceto mannaro',team:'Da solo',when:'Mai',desc:'Gioca solo per sé. I lupi non possono sbranarlo: se lo scelgono, quella notte non muore nessuno. Se la Veggente lo indaga, muore all\'alba. Se è vivo quando la partita finisce, vince solo lui.',tip:'Resta nell\'ombra e non attirare l\'attenzione della Veggente.'},
+  mitomane:{extra:true,min:16,name:'Mitomane',team:'Villaggio, poi chi imita',when:'Fine della seconda notte',desc:'Inizia come contadino. Alla fine della seconda notte indica un giocatore vivo: se è un lupo diventa lupo, se è la Veggente diventa Veggente. Altrimenti resta un semplice umano.',tip:'Scegli chi ti sembra più misterioso: potresti ereditarne il potere.'},
+  indemoniato:{extra:true,min:10,name:'Indemoniato',team:'Lupi (senza conoscerli)',when:'Mai',desc:'È un umano, ma tifa per i lupi senza sapere chi siano: vince se vincono i lupi. La Veggente lo vede come non lupo.',tip:'Semina confusione e proteggi chi pensi sia un lupo.'}
 };
-const MATCH = { innamorati:['innamorato'], lupi:['lupo'], veggente:['veggente'], becchino:['becchino'], guardia:['guardia'] };
-const STEP_LABEL = { innamorati:'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', guardia:'Guardia' };
+const STD_ROLES = ['lupo','veggente','guardia','becchino','innamorato','figlio','contadino'];
+const EXTRA_ROLES = ['gufo','criceto','mitomane','indemoniato'];
+const winnerLabel = w => w === 'lupi' ? 'Vincono i Lupi' : w === 'criceto' ? 'Vince il Criceto mannaro' : 'Vince il Villaggio';
+const winnerArt = w => w === 'lupi' ? 'lupo' : w === 'criceto' ? 'criceto' : 'contadino';
+const MATCH = { innamorati:['innamorato'], lupi:['lupo'], veggente:['veggente'], becchino:['becchino'], gufo:['gufo'], guardia:['guardia'], mitomane:['mitomane'] };
+const STEP_LABEL = { innamorati:'Innamorati', lupi:'Lupi', veggente:'Veggente', becchino:'Becchino', gufo:'Gufo', guardia:'Guardia', mitomane:'Mitomane' };
 const FAKE_NAMES = ['Anna','Bruno','Carla','Dario','Elena','Fabio','Giulia','Luca','Marta','Nico','Olga','Paolo','Rita','Sara','Teo','Ugo','Vera','Zeno','Ada','Ivo'];
 
 /* ---------- STATO ---------- */
@@ -665,7 +742,7 @@ function afterData(){ if (!S.code) return; if (S.isMaster && !TEST.on) masterAut
 /* ---------- COMPOSIZIONE RUOLI ---------- */
 function defaultSetup(n){
   return { lupi: n<=5?1 : n<=8?2 : n<=12?3 : n<=16?4 : 5, veggente:true, guardia:true,
-    becchino:n>=9, innamorati:n>=9, figlio:n>=13, notte:12 };
+    becchino:n>=9, innamorati:n>=9, figlio:n>=13, gufo:false, criceto:false, mitomane:false, indemoniato:false, notte:12 };
 }
 function buildRoles(st, n){
   const r = [];
@@ -674,6 +751,7 @@ function buildRoles(st, n){
   if (st.guardia) r.push('guardia');
   if (st.becchino) r.push('becchino');
   if (st.figlio) r.push('figlio');
+  EXTRA_ROLES.forEach(x => { if (st[x]) r.push(x); });
   const base = n - r.length - (st.innamorati?2:0);
   if (st.innamorati) r.push('innamorato','innamorato');
   for (let i=0;i<base;i++) r.push('contadino');
@@ -687,6 +765,8 @@ function balance(st, n){
   const specials = b.list.filter(x => x!=='lupo' && x!=='contadino').length;
   if (ratio < 2.5 || ratio > 5.5) return {c:'var(--bad)', t:`1 lupo ogni ${ratio.toFixed(1)} giocatori: molto sbilanciato.`};
   if (ratio < 3 || ratio > 4.5) return {c:'var(--warn)', t:`1 lupo ogni ${ratio.toFixed(1)} giocatori: fuori dal rapporto 1 ogni 3–4.`};
+  const low = EXTRA_ROLES.filter(x => st[x] && n < ROLES[x].min);
+  if (low.length) return {c:'var(--warn)', t:`${low.map(x=>ROLES[x].name).join(', ')}: consigliato da ${Math.min(...low.map(x=>ROLES[x].min))} giocatori in su.`};
   if (specials > Math.ceil((n - st.lupi)*0.6)) return {c:'var(--warn)', t:'Molti ruoli speciali rispetto ai contadini semplici.'};
   return {c:'var(--ok)', t:`Equilibrato: 1 lupo ogni ${ratio.toFixed(1)} giocatori.`};
 }
@@ -701,7 +781,7 @@ async function startGame(){
   ids.forEach((u,i) => { Rl[u] = roles[i]; A[u] = true; });
   const group = k => ids.filter(u => Rl[u] === k);
   ['lupo','innamorato'].forEach(k => group(k).forEach(u => priv[u] = { team: group(k).filter(x=>x!==u).map(x=>S.players[x].name) }));
-  const settings = { lupi:st.lupi, veggente:st.veggente, guardia:st.guardia, becchino:st.becchino, innamorati:st.innamorati, figlio:st.figlio, notte:st.notte };
+  const settings = { lupi:st.lupi, veggente:st.veggente, guardia:st.guardia, becchino:st.becchino, innamorati:st.innamorati, figlio:st.figlio, gufo:!!st.gufo, criceto:!!st.criceto, mitomane:!!st.mitomane, indemoniato:!!st.indemoniato, notte:st.notte };
   await dbUpdate({
     [P('roles')]:Rl, [P('private')]:priv, [P('secret')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null,
     [P('meta/alive')]:A, [P('meta/settings')]:settings, [P('meta/phase')]:'reveal', [P('meta/history')]:null,
@@ -716,7 +796,9 @@ function stepsFor(n, st){
   s.push('lupi');
   if (st.veggente) s.push('veggente');
   if (n >= 2 && st.becchino) s.push('becchino');
+  if (st.gufo) s.push('gufo');
   if (st.guardia) s.push('guardia');
+  if (n === 2 && st.mitomane) s.push('mitomane');
   return s;
 }
 function holdersOf(step, g=G()){
@@ -757,6 +839,8 @@ function computeAnswers(g){
   for (const [u,t] of Object.entries(acts)) {
     const r = g.roles?.[u];
     if (r === 'veggente') { const k = `${n}_veggente`; if (!g.private?.[u]?.res?.[k]) out[`private/${u}/res/${k}`] = { text:`${g.players?.[t]?.name} ${g.roles?.[t]==='lupo' ? 'è un lupo.' : 'non è un lupo.'}` }; }
+    if (r === 'mitomane') { const k = `${n}_mitomane`; const tr = g.roles?.[t], nm = g.players?.[t]?.name;
+      if (!g.private?.[u]?.res?.[k]) out[`private/${u}/res/${k}`] = { text: tr === 'lupo' ? `${nm} è un Lupo: all'alba diventi un Lupo e dalla prossima notte cacci con il branco.` : tr === 'veggente' ? `${nm} è la Veggente: all'alba diventi anche tu Veggente.` : `${nm} non è né un lupo né la Veggente: resti un semplice umano.` }; }
     if (r === 'becchino' && t !== 'none') { const k = `${n}_becchino`; if (!g.private?.[u]?.res?.[k]) out[`private/${u}/res/${k}`] = { text:`${g.players?.[t]?.name} era: ${ROLES[g.roles?.[t]]?.name}.` }; }
   }
   return out;
@@ -780,9 +864,11 @@ function winner(aliveMap, roles){
   const al = Object.keys(aliveMap).filter(u => aliveMap[u]);
   const w = al.filter(u => roles[u] === 'lupo').length;
   const o = al.length - w;
-  if (w === 0) return 'villaggio';
-  if (w > o || (w === 1 && o <= 2)) return 'lupi';
-  return null;
+  let res = null;
+  if (w === 0) res = 'villaggio';
+  else if (w > o || (w === 1 && o <= 2)) res = 'lupi';
+  if (res && al.some(u => roles[u] === 'criceto')) res = 'criceto';
+  return res;
 }
 function nightLines(n){
   const acts = S.actions?.[n] || {}, w = S.wolf?.[n] || {}, out = [];
@@ -791,7 +877,9 @@ function nightLines(n){
   if (Object.keys(w).length) { const ag = wolfAgreement(); out.push(ag ? `Lupi: scelgono di sbranare ${PN(ag)}.` : `Lupi: non ancora concordi (${Object.entries(w).map(([a,b])=>PN(a)+' → '+PN(b)).join(', ')}).`); }
   Object.entries(acts).forEach(([u,t]) => {
     const r = S.roles[u];
-    if (r === 'veggente') out.push(`Veggente (${PN(u)}): indaga ${PN(t)}, che ${S.roles[t]==='lupo'?'È UN LUPO':'non è un lupo'}.`);
+    if (r === 'veggente') out.push(`Veggente (${PN(u)}): indaga ${PN(t)}, che ${S.roles[t]==='lupo'?'È UN LUPO':'non è un lupo'}${S.roles[t]==='criceto'?' (è il Criceto mannaro: muore all\'alba)':''}.`);
+    if (r === 'gufo') out.push(`Gufo (${PN(u)}): gufa ${PN(t)}, che andrà al ballottaggio.`);
+    if (r === 'mitomane') out.push(`Mitomane (${PN(u)}): indica ${PN(t)} (${ROLES[S.roles[t]]?.name}): ${S.roles[t]==='lupo'?'diventa Lupo':S.roles[t]==='veggente'?'diventa Veggente':'resta umano'}.`);
     if (r === 'guardia') out.push(`Guardia (${PN(u)}): protegge ${PN(t)}.`);
     if (r === 'becchino') out.push(t==='none' ? `Becchino (${PN(u)}): nessun morto da esaminare.` : `Becchino (${PN(u)}): esamina ${PN(t)}, che era ${ROLES[S.roles[t]]?.name}.`);
   });
@@ -807,20 +895,36 @@ async function resolveNight(){
   const protUid = holdersOf('guardia')[0];
   const prot = protUid ? acts[protUid] : null;
   const aliveMap = {...m.alive}, roles = {...S.roles}, upd = {};
-  let deaths = [], note = '';
-  if (target && target !== prot) {
+  let deaths = [], note = '', wolvesChanged = false;
+  if (target && target !== prot && roles[target] === 'criceto') {
+    note = `Esito: i lupi hanno attaccato ${PN(target)}, ma il Criceto mannaro non può essere sbranato. Nessuno è sbranato.`;
+  } else if (target && target !== prot) {
     if (roles[target] === 'figlio') {
       roles[target] = 'lupo';
       upd[P(`roles/${target}`)] = 'lupo';
       upd[P(`private/${target}/msg`)] = { n, text:'I lupi ti hanno morso: da questa notte sei un Lupo e cacci con loro.' };
       note = `Esito: ${PN(target)} era il Figlio dei lupi: non muore e da ora è un lupo. Nessun morto.`;
-      const wolves = Object.keys(roles).filter(u => roles[u]==='lupo');
-      wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(PN));
+      wolvesChanged = true;
     } else deaths = killChain([target], aliveMap, roles);
   } else if (target && target === prot) note = `Esito: i lupi hanno attaccato ${PN(target)}, ma la Guardia ha impedito la morte. Nessun morto.`;
+  /* Veggente che indaga il Criceto mannaro: il criceto muore */
+  holdersOf('veggente').forEach(u => { const t = acts[u]; if (t && roles[t] === 'criceto' && aliveMap[t]) deaths = [...new Set([...deaths, ...killChain([t], aliveMap, roles)])]; });
+  /* Mitomane: alla fine della seconda notte */
+  const mitUid = holdersOf('mitomane')[0], mt = mitUid ? acts[mitUid] : null;
+  if (mitUid && mt && aliveMap[mitUid]) {
+    if (S.roles[mt] === 'lupo') { roles[mitUid] = 'lupo'; upd[P(`roles/${mitUid}`)] = 'lupo'; wolvesChanged = true;
+      upd[P(`private/${mitUid}/msg`)] = { n, text:`Hai imitato ${PN(mt)}: ora sei un Lupo e dalla prossima notte cacci con il branco.` }; }
+    else if (S.roles[mt] === 'veggente') { roles[mitUid] = 'veggente'; upd[P(`roles/${mitUid}`)] = 'veggente';
+      upd[P(`private/${mitUid}/msg`)] = { n, text:`Hai imitato ${PN(mt)}: ora sei un Veggente e dalla prossima notte indaghi anche tu.` }; }
+  }
+  if (wolvesChanged) { const wolves = Object.keys(roles).filter(u => roles[u]==='lupo'); wolves.forEach(u => upd[P(`private/${u}/team`)] = wolves.filter(x=>x!==u).map(PN)); }
+  /* Gufo */
+  const gufUid = holdersOf('gufo')[0], gt = gufUid ? acts[gufUid] : null;
+  upd[P('meta/gufato')] = gt && aliveMap[gt] ? gt : null;
   if (protUid) upd[P(`private/${protUid}/blocked`)] = prot || null;
   const lines = nightLines(n);
-  lines.push(note || (deaths.length ? `Esito: muore ${deaths.map(PN).join(' e ')}.` : 'Esito: nessun morto.'));
+  if (note) lines.push(note);
+  if (deaths.length || !note) lines.push(deaths.length ? `Esito: ${deaths.length>1?'muoiono':'muore'} ${deaths.map(PN).join(' e ')}.` : 'Esito: nessun morto.');
   const log = withLog([{ t:`Notte ${n}`, lines }]);
   upd[P('secret/log')] = log;
   upd[P('meta/alive')] = aliveMap;
@@ -877,7 +981,7 @@ async function removePlayer(uid){
 }
 async function newGameSamePlayers(){
   await dbUpdate({ [P('meta/phase')]:'lobby', [P('meta/winner')]:null, [P('meta/reveal')]:null, [P('meta/alive')]:null,
-    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/history')]:null, [P('meta/awards')]:null, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
+    [P('meta/n')]:null, [P('meta/d')]:null, [P('meta/gid')]:null, [P('meta/history')]:null, [P('meta/awards')]:null, [P('meta/gufato')]:null, [P('meta/timerEnd')]:null, [P('meta/timerDur')]:null, [P('meta/lastDeaths')]:null, [P('meta/dayDeaths')]:null,
     [P('roles')]:null, [P('private')]:null, [P('actions')]:null, [P('wolf')]:null, [P('votes')]:null, [P('secret')]:null });
 }
 
@@ -1066,7 +1170,7 @@ const TRANS = {
   dawn:  m => ['dawn', `Alba ${m.n}`, 'Il villaggio si sveglia'],
   day:   m => ['day', `Giorno ${m.d}`, 'Il villaggio discute e vota'],
   sunset:m => ['sunset', 'Tramonto', `${deathText(m.dayDeaths) || ''} ${m.dayDeaths?.length>1?'sono stati mandati':'è stato mandato'} al rogo`],
-  end:   m => ['end', m.winner==='lupi' ? 'Vincono i Lupi' : 'Vince il Villaggio', 'La partita è finita']
+  end:   m => ['end', winnerLabel(m.winner), 'La partita è finita']
 };
 function maybeTransition(m){
   if (!S.isMaster) return;
@@ -1137,7 +1241,10 @@ function renderMaster(m){
       <div class="card"><h2>Ruoli in gioco</h2>
         <label for="s-lupi">Lupi</label>
         <input id="s-lupi" type="number" min="1" max="8" value="${st.lupi}" data-set="lupi">
+        <p class="grp">Ruoli consigliati</p>
         ${chk('veggente','Veggente')}${chk('guardia','Guardia del corpo')}${chk('becchino','Becchino')}${chk('innamorati','Innamorati')}${chk('figlio','Figlio dei lupi')}
+        <p class="grp">Ruoli aggiuntivi</p>
+        ${EXTRA_ROLES.map(x => chk(x, `${ROLES[x].name} <span class="small muted">· da ${ROLES[x].min} giocatori</span>`)).join('')}
         <label for="s-notte">Attesa per i ruoli morti o assenti (secondi)</label>
         <input id="s-notte" type="number" min="5" max="60" value="${st.notte}" data-set="notte">
         <p class="small"><span class="bal" style="background:${bal.c}"></span>${bal.t}</p>
@@ -1174,6 +1281,8 @@ function masterNight(m){
     lupi:['Lupi, svegliatevi. Scegliete insieme chi sbranare stanotte.','Lupi, tornate a dormire.'],
     veggente:['Veggente, svegliati. Di chi vuoi conoscere la vera natura?','Veggente, torna a dormire.'],
     becchino:['Becchino, svegliati. Quale defunto vuoi esaminare?','Becchino, torna a dormire.'],
+    gufo:['Gufo, svegliati. Su chi vuoi far cadere i sospetti del villaggio?','Gufo, torna a dormire.'],
+    mitomane:['Mitomane, svegliati. Chi vuoi imitare?','Mitomane, torna a dormire.'],
     guardia:['Guardia del corpo, svegliati. Chi vuoi proteggere stanotte?','Guardia del corpo, torna a dormire.']
   }[step];
   let body = '';
@@ -1200,7 +1309,10 @@ function masterNight(m){
     </div>${diaryCard(`Diario della notte ${n} (solo per te)`, nightLines(n))}${secretPanel()}`;
 }
 function masterDay(m){
-  const t = tally(), nAlive = aliveIds().length, tie = t.top.length > 1;
+  const t = tally(), nAlive = aliveIds().length;
+  const guf = m.round === 1 && m.gufato && alive(m.gufato) ? m.gufato : null;
+  const fin = t.top.length && guf ? [...new Set([...t.top, guf])] : t.top;
+  const tie = fin.length > 1, gufAdds = guf && t.top.length && !t.top.includes(guf);
   return `<div class="card"><h2>Timer della discussione</h2>
       ${m.timerEnd ? `${timerBox(m)}<button class="mini ghost" data-act="timer" data-min="0" type="button">Ferma il timer</button>`
         : `<p class="small muted">Facoltativo: avvialo quando vuoi chiudere la discussione. Il conto alla rovescia compare su tutti i telefoni.</p>
@@ -1208,8 +1320,9 @@ function masterDay(m){
     <div class="card"><h2>${m.round>1?`Ballottaggio (${m.round-1})`:'Votazione'}</h2>
       ${voteTable(t)}
       <p class="small muted">Hanno votato ${t.voted} su ${nAlive}.</p>
-      ${tie ? `<p>Pareggio tra ${t.top.map(nameOf).join(', ')}.</p><button class="primary" data-act="ballot" type="button">Ballottaggio tra i più votati</button>`
-            : t.top.length===1 ? `<button class="primary" data-act="burn" data-u="${t.top[0]}" type="button">Conferma il rogo: ${nameOf(t.top[0])}</button>` : '<p class="muted">Nessun voto ancora.</p>'}
+      ${guf ? `<div class="script small">Il Gufo ha indicato <b>${nameOf(guf)}</b>. Annuncialo quando hanno votato tutti: "Il gufo ha indicato ${nameOf(guf)}."</div>` : ''}
+      ${tie ? `<p>${gufAdds ? `Al ballottaggio: ${t.top.map(nameOf).join(', ')} e ${nameOf(guf)} (gufato).` : `Pareggio tra ${fin.map(nameOf).join(', ')}.`}</p><button class="primary" data-act="ballot" data-c="${fin.join(',')}" type="button">${gufAdds ? 'Ballottaggio con il gufato' : 'Ballottaggio tra i più votati'}</button>`
+            : fin.length===1 ? `<button class="primary" data-act="burn" data-u="${fin[0]}" type="button">Conferma il rogo: ${nameOf(fin[0])}</button>` : '<p class="muted">Nessun voto ancora.</p>'}
     </div>${secretPanel()}${historyCard(S.secret?.log, 'Storico della partita (solo per te)')}`;
 }
 function voteTable(t){
@@ -1231,8 +1344,8 @@ function historyCard(log, title){
 }
 function endScreen(m){
   const Rv = m.reveal || {};
-  return `<div class="card center"><div class="winner">${m.winner==='lupi'?'Vincono i Lupi':'Vince il Villaggio'}</div>${DIVIDER}
-    ${artOf(m.winner==='lupi'?'lupo':'contadino')}</div>
+  return `<div class="card center"><div class="winner">${winnerLabel(m.winner)}</div>${DIVIDER}
+    ${artOf(winnerArt(m.winner))}${m.winner==='lupi' && Object.values(m.reveal||{}).includes('indemoniato') ? '<p class="small muted">Vince con loro anche l\'Indemoniato.</p>' : ''}</div>
     <div class="card"><h2>Tutti i ruoli</h2><ul class="list">${playerIds().map(u=>`<li><span class="${alive(u)?'':'dead'}">${who(u)}</span><span>${ROLES[Rv[u]]?.name||''}</span></li>`).join('')}</ul></div>
     ${awardsCard(m.awards)}${historyCard(m.history, 'Com\'è andata')}`;
 }
@@ -1304,6 +1417,17 @@ function playerAction(m, step, k){
     return `<div class="card"><h2>Quale morto vuoi esaminare?</h2>${pickList(dead)}
       <button class="primary" data-act="send" data-k="${k}" type="button" ${sel?'':'disabled'}>Conferma</button></div>`;
   }
+  if (step === 'gufo') {
+    return `<div class="card"><h2>Chi vuoi gufare?</h2><p class="small muted">Domani andrà al ballottaggio insieme al più votato.</p>${pickList(others)}
+      <button class="primary" data-act="send" data-k="${k}" data-done="1" type="button" ${sel?'':'disabled'}>Conferma e torna a dormire</button></div>`;
+  }
+  if (step === 'mitomane') {
+    const res = S.priv?.res?.[`${n}_mitomane`];
+    if (S._sent[k]) return `<div class="card"><h2>L'imitazione</h2>${holdBox('Tieni premuto per leggere', `<span class="secret">${res?esc(res.text):'Attendi…'}</span>`)}
+      <button class="primary" data-act="ack-local" data-k="${k}" type="button" ${res?'':'disabled'}>Torno a dormire</button></div>`;
+    return `<div class="card"><h2>Chi vuoi imitare?</h2><p class="small muted">Hai una sola occasione: se scegli un lupo diventi lupo, se scegli la Veggente diventi Veggente.</p>${pickList(others)}
+      <button class="primary" data-act="send" data-k="${k}" type="button" ${sel?'':'disabled'}>Conferma</button></div>`;
+  }
   if (step === 'guardia') {
     const blocked = S.priv?.blocked ? [S.priv.blocked] : [];
     return `<div class="card"><h2>Chi vuoi proteggere?</h2>${pickList(others, blocked)}
@@ -1317,7 +1441,8 @@ function playerDay(m){
   const cands = (m.candidates||[]).filter(u => u !== S.uid);
   return `${timerBox(m)}<div class="card"><h2>Stanotte</h2>${tombstone(m.lastDeaths, 'Nessuna vittima')}</div>
     <div class="card"><h2>${m.round>1?'Ballottaggio':'Chi mandi al rogo?'}</h2>
-    ${cands.map(u=>`<button class="pick ${myVote===u?'sel':''}" data-act="vote" data-u="${u}" type="button">${who(u)}</button>`).join('')}
+    ${m.round>1 && m.gufato && (m.candidates||[]).includes(m.gufato) ? `<p class="small muted">Il Gufo ha indicato ${nameOf(m.gufato)}.</p>` : ''}
+    ${cands.map(u=>`<button class="pick ${myVote===u?'sel':''}" data-act="vote" data-u="${u}" type="button">${who(u)}${m.round>1 && u===m.gufato ? ' <span class="chip">gufato</span>' : ''}</button>`).join('')}
     <p class="small muted">Puoi cambiare voto finché il narratore non conferma.</p></div>
     <div class="card"><h2>Voti</h2>${voteTable(t)}</div>`;
 }
@@ -1343,7 +1468,7 @@ document.addEventListener('click', async e => {
       case 'nextstep': await nextStep(); break;
       case 'forcestep': if (confirm('Saltare il passaggio senza azione?')) await nextStep(); break;
       case 'openvote': await openVote(); break;
-      case 'ballot': await ballot(tally().top); break;
+      case 'ballot': await ballot(b.dataset.c ? b.dataset.c.split(',') : tally().top); break;
       case 'burn': if (confirm(`Confermi il rogo di ${S.players[u].name}?`)) await burn(u); break;
       case 'nextnight': await startNight(S.meta.n+1); break;
       case 'newgame': await newGameSamePlayers(); break;
@@ -1432,7 +1557,7 @@ window.addEventListener('popstate', () => {
 });
 function openRole(r){
   const x = ROLES[r];
-  showModal(`<div class="card center">${artOf(r)}<div class="role-name">${x.name}</div><div class="muted small">${x.team} · ${x.when}</div>
+  showModal(`<div class="card center">${artOf(r)}<div class="role-name">${x.name}</div><div class="muted small">${x.team} · ${x.when}${x.extra ? ` · ruolo aggiuntivo, consigliato da ${x.min} giocatori` : ''}</div>
     <p>${x.desc}</p><p class="small muted"><i>${x.tip}</i></p></div>`);
 }
 
@@ -1442,7 +1567,11 @@ const T = (t, n=false) => `<span class="tag${n?' n':''}">${t}</span>`;
 
 function guidePersonaggi(){
   return `<p class="small muted center">Tocca una carta per leggere i dettagli.</p>
-    <div class="grid">${Object.keys(ROLES).map(r=>`<button class="gcard" data-act="role" data-r="${r}" type="button">${ART[r]()}<div>${ROLES[r].name}</div><div class="small muted">${ROLES[r].team}</div></button>`).join('')}</div>`;
+    <p class="grp">Ruoli consigliati</p>
+    <div class="grid">${STD_ROLES.map(r=>`<button class="gcard" data-act="role" data-r="${r}" type="button">${ART[r]()}<div>${ROLES[r].name}</div><div class="small muted">${ROLES[r].team}</div></button>`).join('')}</div>
+    <p class="grp">Ruoli aggiuntivi</p>
+    <p class="small muted">Il narratore li aggiunge a scelta prima di distribuire i ruoli.</p>
+    <div class="grid">${EXTRA_ROLES.map(r=>`<button class="gcard" data-act="role" data-r="${r}" type="button">${ART[r]()}<div>${ROLES[r].name}</div><div class="small muted">${ROLES[r].team}</div></button>`).join('')}</div>`;
 }
 
 function guideRegole(){
@@ -1452,7 +1581,9 @@ function guideRegole(){
   ${sec('Le squadre', `<ul>
     <li><b>Lupi:</b> si conoscono tra loro e di notte scelgono insieme la vittima.</li>
     <li><b>Villaggio:</b> tutti gli altri. I contadini non hanno poteri; Veggente, Guardia del corpo, Becchino e Innamorati hanno abilità speciali.</li>
-    <li><b>Figlio dei lupi:</b> gioca per il villaggio finché non viene morso; da quel momento è un lupo a tutti gli effetti.</li></ul>
+    <li><b>Figlio dei lupi:</b> gioca per il villaggio finché non viene morso; da quel momento è un lupo a tutti gli effetti.</li>
+    <li><b>Indemoniato</b> (aggiuntivo): è un umano ma tifa per i lupi, senza sapere chi siano. Vince se vincono i lupi.</li>
+    <li><b>Criceto mannaro</b> (aggiuntivo): gioca da solo e ruba la vittoria se arriva vivo alla fine.</li></ul>
     <p>Nessuno sa chi sono gli altri, tranne quello che il proprio ruolo gli rivela.</p>`)}
   ${sec('Il narratore', `<p>Non gioca: guida la partita, legge i testi e tiene il ritmo. L'app gli mostra tutto quello che succede, ma lui non deve mai lasciar trapelare informazioni con le parole o con le espressioni.</p>`)}
   ${sec('La notte', `<p>Tutti chiudono gli occhi. Il narratore sveglia un ruolo alla volta, sempre nello stesso ordine:</p>
@@ -1460,21 +1591,31 @@ function guideRegole(){
     <li><b>Lupi:</b> scelgono insieme chi sbranare.</li>
     <li><b>Veggente:</b> scopre se un giocatore è un lupo.</li>
     <li><b>Becchino</b> (dalla seconda notte): scopre il ruolo di un morto.</li>
-    <li><b>Guardia del corpo:</b> protegge un giocatore dall'attacco dei lupi.</li></ol>
+    <li><b>Gufo</b> (aggiuntivo): indica un giocatore che andrà al ballottaggio.</li>
+    <li><b>Guardia del corpo:</b> protegge un giocatore dall'attacco dei lupi.</li>
+    <li><b>Mitomane</b> (aggiuntivo, solo alla fine della seconda notte): sceglie chi imitare.</li></ol>
     <p>I ruoli già morti o non in gioco vengono chiamati comunque, così nessuno capisce chi è ancora vivo.</p>`)}
   ${sec('Il giorno', `<ol><li>Il narratore annuncia chi è morto nella notte, senza rivelarne il ruolo.</li>
     <li>Si discute liberamente: accuse, difese, bluff.</li>
     <li>Si vota chi mandare al rogo. Il voto è palese: tutti vedono chi ha votato chi.</li>
     <li>Se c'è un pareggio si va al ballottaggio solo tra i più votati, anche più volte, finché il villaggio non trova un accordo.</li>
-    <li>Il narratore annuncia chi va al rogo e cala di nuovo la notte.</li></ol>`)}
+    <li>Il narratore annuncia chi va al rogo e cala di nuovo la notte.</li></ol>
+    <p>Con il <b>Gufo</b> in gioco: quando tutti hanno votato, il narratore annuncia chi è stato gufato. Il gufato va al ballottaggio insieme al più votato (o ai più votati, se c'è pareggio). Se il gufato è già il più votato, non cambia nulla.</p>`)}
   ${sec('Regole speciali', `<ul>
     <li><b>Guardia del corpo:</b> non può proteggere sé stessa, né la stessa persona per due notti di fila. Se protegge la vittima dei lupi, quella notte non muore nessuno.</li>
     <li><b>Innamorati:</b> sono due contadini semplici. Se uno muore, di notte o al rogo, muore subito anche l'altro.</li>
     <li><b>Figlio dei lupi:</b> se i lupi lo scelgono come vittima non muore, ma diventa lupo. Quella notte non muore nessuno.</li>
+    <li><b>Gufo:</b> il gufato vale solo per il primo voto del giorno; nei ballottaggi successivi si vota tra i nomi rimasti.</li>
+    <li><b>Criceto mannaro:</b> se i lupi lo scelgono, quella notte non muore nessuno. Se la Veggente lo indaga, lei vede "non è un lupo", ma il criceto muore all'alba insieme all'eventuale vittima dei lupi.</li>
+    <li><b>Mitomane:</b> alla fine della seconda notte indica un giocatore vivo. Se è un lupo diventa lupo e dalla notte dopo caccia con il branco; se è la Veggente diventa a sua volta Veggente; altrimenti resta un semplice umano.</li>
+    <li><b>Indemoniato:</b> non si sveglia mai di notte e la Veggente lo vede come non lupo.</li>
     <li><b>Ruoli dei morti:</b> restano segreti fino alla fine, a meno che il Becchino non li scopra.</li></ul>`)}
   ${sec('Come si vince', `<ul><li><b>Vince il villaggio</b> quando non resta nessun lupo.</li>
     <li><b>Vincono i lupi</b> quando sono più degli altri giocatori vivi, oppure quando resta un solo lupo con al massimo due giocatori non lupi.</li>
-    <li>A parità (per esempio 2 lupi e 2 contadini) la partita continua.</li></ul>
+    <li>A parità (per esempio 2 lupi e 2 contadini) la partita continua.</li>
+    <li>Per il conteggio, Indemoniato e Criceto mannaro contano come umani.</li>
+    <li><b>L'Indemoniato</b> vince insieme ai lupi.</li>
+    <li><b>Il Criceto mannaro</b>, se è ancora vivo quando la partita finisce, è l'unico vincitore: ruba la vittoria sia ai lupi sia al villaggio.</li></ul>
     <p>L'app controlla la vittoria all'alba e dopo ogni rogo.</p>`)}
   ${sec('Regole del tavolo', `<ul><li>Di notte occhi chiusi, se non si viene chiamati.</li>
     <li>Chi è morto non parla e non fa gesti fino alla fine.</li>
@@ -1494,7 +1635,8 @@ function guideApp(){
     <li>Dalla home tocca <b>Crea una nuova partita</b>.</li>
     <li>Compaiono il QR code, il codice di 4 lettere e il pulsante <b>Copia link</b> per mandarlo in chat.</li>
     <li>Man mano che i giocatori entrano, li vedi nell'elenco. Con <b>Togli</b> rimuovi chi è entrato per sbaglio.</li>
-    <li>In <b>Ruoli in gioco</b> l'app propone lupi e ruoli speciali in base al numero di giocatori. Puoi cambiarli: il pallino verde, giallo o rosso indica se la partita è equilibrata.</li>
+    <li>In <b>Ruoli in gioco</b> scegli i ruoli: i <b>Ruoli consigliati</b> (Veggente, Guardia del corpo, Becchino, Innamorati, Figlio dei lupi) sono proposti in automatico in base al numero di giocatori; i <b>Ruoli aggiuntivi</b> (Gufo, Criceto mannaro, Mitomane, Indemoniato) sono spenti e li attivi tu. Accanto a ognuno è indicato da quanti giocatori è consigliato.</li>
+    <li>L'app propone lupi e ruoli speciali in base al numero di giocatori. Puoi cambiarli: il pallino verde, giallo o rosso indica se la partita è equilibrata.</li>
     <li><b>Attesa per i ruoli morti o assenti</b>: quanti secondi aspettare quando chiami un ruolo che non c'è più, per non far capire niente al tavolo.</li>
     <li>Quando ci sono tutti tocca <b>Distribuisci i ruoli</b>. Da quel momento nessuno può più entrare.</li></ol>`)}
   ${sec('2. Entrare in partita', `<p>${T('G')}</p><ol>
@@ -1520,7 +1662,9 @@ function guideApp(){
     <li><b>Veggente:</b> scegli un giocatore e tocca <b>Conferma</b>; tieni premuto per leggere se è un lupo, poi <b>Torno a dormire</b>.</li>
     <li><b>Becchino</b> (dalla seconda notte): scegli un morto, <b>Conferma</b>, tieni premuto per leggerne il ruolo.</li>
     <li><b>Guardia del corpo:</b> scegli chi proteggere e tocca <b>Conferma e torna a dormire</b>. Te stesso e chi hai protetto la notte prima non sono selezionabili.</li>
-    <li><b>Contadini:</b> non devono fare nulla, il telefono resta su "Occhi chiusi".</li></ul>
+    <li><b>Gufo:</b> scegli chi gufare e tocca <b>Conferma e torna a dormire</b>.</li>
+    <li><b>Mitomane</b> (solo alla fine della seconda notte): scegli chi imitare, <b>Conferma</b>, poi tieni premuto per leggere cosa sei diventato.</li>
+    <li><b>Contadini, Indemoniato e Criceto mannaro:</b> non devono fare nulla, il telefono resta su "Occhi chiusi".</li></ul>
     <p>Dopo l'azione il telefono torna su "Occhi chiusi": chiudi gli occhi.</p>`)}
   ${sec('6. L\'alba', `<p>${T('N',true)} Leggi il testo con i morti della notte. Il riquadro <b>Cosa è successo</b> riassume solo per te l'esito, anche quando la Guardia ha salvato qualcuno o il Figlio dei lupi è stato trasformato.</p>
     <p>${T('G')} In fondo allo schermo il riquadro <b>Il tuo ruolo</b> permette di rivederlo tenendo premuto: compare solo la scritta «Il tuo ruolo è ...», con il tuo branco se sei un lupo o il nome del tuo innamorato. Se eri il Figlio dei lupi e sei stato morso, la scritta indica già Lupo.</p>`)}
@@ -1528,6 +1672,7 @@ function guideApp(){
     <li>Se la discussione si allunga, avvia il <b>Timer della discussione</b> (1, 2, 3 o 5 minuti): il conto alla rovescia compare su tutti i telefoni. È facoltativo e si può fermare.</li>
     <li>Vedi i voti arrivare e quanti hanno votato.</li>
     <li>In caso di pareggio tocca <b>Ballottaggio tra i più votati</b>; si può ripetere finché c'è un solo nome in testa.</li>
+    <li>Con il Gufo in gioco, nella prima votazione l'app ti mostra il gufato: annuncialo quando hanno votato tutti. Se non è già il più votato, il pulsante diventa <b>Ballottaggio con il gufato</b>.</li>
     <li>Tocca <b>Conferma il rogo</b>, leggi il testo del tramonto e avvia la notte successiva.</li></ol>
     <p>${T('G')} Tocca il nome di chi vuoi mandare al rogo. Puoi cambiare voto finché il narratore non conferma. Sotto vedi in tempo reale chi ha votato chi.</p>`)}
   ${sec('8. Se vieni eliminato', `<p>${T('G')} Il telefono passa alla schermata "Sei fuori dal gioco": puoi seguire le votazioni ma non vedi i ruoli degli altri. Non parlare e non fare gesti fino alla fine.</p>`)}
